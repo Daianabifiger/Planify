@@ -1,86 +1,15 @@
-const API_URL = "http://localhost:4000/api";
-
-const estadoTablero = {
-    id: 1,
-    nombre: "Casamiento Sofía y Lucas",
-    colorFondo: "",
-    imagenFondo: "",
-  columnaActivaMobileId: 2, // "En gestión" activa por defecto en móvil
-    columnas: [
-    {
-        id: 1,
-        titulo: "Por confirmar",
-        orden: 1,
-        tareas: [
-        {
-            id: 101,
-            titulo: "Contratar DJ",
-            rubro: "Proveedores",
-            descripcion: "",
-            fechaLimite: "2026-11-27",
-            estadoFecha: "Vence mañana"
-        },
-        {
-            id: 102,
-            titulo: "Elegir salón",
-            rubro: "Locaciones",
-            descripcion: "",
-            fechaLimite: "2026-12-15",
-            estadoFecha: "Fecha futura"
-        }
-        ]
-    },
-    {
-        id: 2,
-        titulo: "En gestión",
-        orden: 2,
-        tareas: [
-        {
-            id: 103,
-            titulo: "Menú del catering",
-            rubro: "Catering",
-            descripcion: "Confirmar el menú y la cantidad de invitados con el proveedor.",
-            fechaLimite: "2026-11-20",
-            estadoFecha: "Vencida"
-        }
-        ]
-    },
-    {
-        id: 3,
-        titulo: "Confirmado",
-        orden: 3,
-        tareas: [
-        {
-            id: 104,
-            titulo: "Lista de invitados",
-            rubro: "Invitados",
-            descripcion: "",
-            fechaLimite: "2026-11-26",
-            estadoFecha: "Vence hoy"
-        }
-        ]
-    },
-    {
-        id: 4,
-        titulo: "Listo",
-        orden: 4,
-        tareas: [
-        {
-            id: 105,
-            titulo: "Reservar fotógrafo",
-            rubro: "Proveedores",
-            descripcion: "",
-            fechaLimite: "2026-12-20",
-            estadoFecha: "Fecha futura"
-        }
-        ]
-    }
-    ]
-};
-
 let columnaIdPendienteEliminar = null;
 
-const params = new URLSearchParams(window.location.search); //lee el id del tablero por URL
+const params = new URLSearchParams(window.location.search); // lee el id del tablero por URL
+
+const estadoTablero = {
+    _id: params.get("id") || null,
+    nombre: "",
+    color: "",
+    columnaActivaMobileId: null,
+    columnas: []
+};
+
 const tableroMain = document.getElementById("tablero-main");
 const eventoTitulo = document.getElementById("evento-titulo");
 const columnasTabsMobile = document.getElementById("columnas-tabs-mobile");
@@ -109,9 +38,7 @@ const contenedorCheckTareas = document.getElementById("contenedor-check-tareas")
 const checkConfirmoBorrarTareas = document.getElementById("check-confirmo-borrar-tareas");
 const btnConfirmarEliminarColumna = document.getElementById("btn-confirmar-eliminar-columna");
 
-document.addEventListener("DOMContentLoaded", () => {
-    cargarTablero(estadoTablero.id);
-});
+cargarTablero(estadoTablero._id);
 
 btnNuevaColumnaDesktop.addEventListener("click", abrirModalNuevaColumna);
 btnNuevaColumnaMobile.addEventListener("click", abrirModalNuevaColumna);
@@ -139,33 +66,46 @@ btnConfirmarEliminarColumna.addEventListener("click", confirmarEliminarColumna);
 columnasContainer.addEventListener("click", (e) => {
     const btnMover = e.target.closest(".btn-mover-tarea");
     if (btnMover) {
-        moverTarea(Number(btnMover.dataset.tareaId), btnMover.dataset.direccion);
-    return;
+        moverTarea(btnMover.dataset.tareaId, btnMover.dataset.direccion);
+        return;
     }
 
     const btnRenombrar = e.target.closest(".btn-renombrar-col");
     if (btnRenombrar) {
-        abrirModalRenombrarColumna(Number(btnRenombrar.dataset.columnaId));
-    return;
+        abrirModalRenombrarColumna(btnRenombrar.dataset.columnaId);
+        return;
     }
 
     const btnEliminar = e.target.closest(".btn-eliminar-col");
     if (btnEliminar) {
-        solicitarEliminarColumna(Number(btnEliminar.dataset.columnaId));
-    return;
+        solicitarEliminarColumna(btnEliminar.dataset.columnaId);
+        return;
     }
 });
 
-/*Carga los datos del tablero y sus columnas (GET /api/tableros/:id/columnas)*/
+/*Carga los datos del tablero y sus columnas (GET /api/tableros/:id y GET /api/tableros/:id/columnas)*/
 async function cargarTablero(tableroId) {
     try {
-        const respuesta = await fetch(`/api/tableros/${tableroId}/columnas`);
-        if (!respuesta.ok) throw new Error("No se pudo cargar el tablero");
-        const datos = await respuesta.json();
-        estadoTablero.nombre = datos.nombre || estadoTablero.nombre;
-        estadoTablero.colorFondo = datos.colorFondo || "";
-        estadoTablero.imagenFondo = datos.imagenFondo || "";
-        estadoTablero.columnas = datos.columnas || [];
+        let idACargar = tableroId;
+
+        if (!idACargar) {
+            const tableros = await pedirApi("/tableros");
+            if (!Array.isArray(tableros) || tableros.length === 0) {
+                window.location.href = "inicio.html";
+                return;
+            }
+            idACargar = tableros[0]._id;
+        }
+
+        const [tablero, columnas] = await Promise.all([
+            pedirApi(`/tableros/${idACargar}`),
+            pedirApi(`/tableros/${idACargar}/columnas`)
+        ]);
+
+        estadoTablero._id = tablero._id;
+        estadoTablero.nombre = tablero.nombre || "";
+        estadoTablero.color = tablero.color || "";
+        estadoTablero.columnas = Array.isArray(columnas) ? columnas : [];
     } catch (error) {
         console.error("Error al conectar con el backend:", error);
     }
@@ -178,16 +118,22 @@ async function cargarTablero(tableroId) {
 function aplicarEncabezadoYFondo() {
     eventoTitulo.textContent = estadoTablero.nombre;
 
-    if (estadoTablero.colorFondo) {
-    tableroMain.style.backgroundColor = estadoTablero.colorFondo;
+    const fondo = (estadoTablero.color || "").trim();
+    if (!fondo) {
+        tableroMain.style.backgroundColor = "";
+        tableroMain.style.backgroundImage = "none";
+        return;
     }
 
-    if (estadoTablero.imagenFondo) {
-    tableroMain.style.backgroundImage = estadoTablero.imagenFondo.startsWith("url")
-        ? estadoTablero.imagenFondo
-        : `url('${estadoTablero.imagenFondo}')`;
+    const esColorCSS = fondo.startsWith("#") || fondo.startsWith("rgb") || fondo.startsWith("hsl");
+    if (esColorCSS) {
+        tableroMain.style.backgroundColor = fondo;
+        tableroMain.style.backgroundImage = "none";
     } else {
-    tableroMain.style.backgroundImage = "none";
+        tableroMain.style.backgroundColor = "";
+        tableroMain.style.backgroundImage = fondo.startsWith("url")
+            ? fondo
+            : `url('${fondo}')`;
     }
 }
 
@@ -196,10 +142,12 @@ function renderizarTablero() {
     estadoTablero.columnas.sort((a, b) => a.orden - b.orden);
 
     const existeActiva = estadoTablero.columnas.some(
-        (col) => col.id === estadoTablero.columnaActivaMobileId
+        (col) => col._id === estadoTablero.columnaActivaMobileId
     );
-    if (!existeActiva && estadoTablero.columnas.length > 0) {
-        estadoTablero.columnaActivaMobileId = estadoTablero.columnas[0].id;
+    if (!existeActiva) {
+        estadoTablero.columnaActivaMobileId = estadoTablero.columnas.length > 0
+            ? estadoTablero.columnas[0]._id
+            : null;
     }
 
     renderizarTabsMobile();
@@ -211,18 +159,18 @@ function renderizarTabsMobile() {
     columnasTabsMobile.innerHTML = "";
 
     estadoTablero.columnas.forEach((columna) => {
-    const esActiva = columna.id === estadoTablero.columnaActivaMobileId;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = esActiva
-        ? "btn btn-planify rounded-pill px-3 py-1 fw-bold text-nowrap btn-sm"
-        : "btn bg-columna text-secondary-emphasis rounded-pill px-3 py-1 fw-bold text-nowrap btn-sm border-0";
-    btn.textContent = columna.titulo;
-    btn.addEventListener("click", () => {
-        estadoTablero.columnaActivaMobileId = columna.id;
-        renderizarTablero();
-    });
-    columnasTabsMobile.appendChild(btn);
+        const esActiva = columna._id === estadoTablero.columnaActivaMobileId;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = esActiva
+            ? "btn btn-planify rounded-pill px-3 py-1 fw-bold text-nowrap btn-sm"
+            : "btn bg-columna text-secondary-emphasis rounded-pill px-3 py-1 fw-bold text-nowrap btn-sm border-0";
+        btn.textContent = columna.nombre;
+        btn.addEventListener("click", () => {
+            estadoTablero.columnaActivaMobileId = columna._id;
+            renderizarTablero();
+        });
+        columnasTabsMobile.appendChild(btn);
     });
 }
 
@@ -233,112 +181,112 @@ function renderizarColumnas() {
     const totalColumnas = estadoTablero.columnas.length;
 
     estadoTablero.columnas.forEach((columna, indiceColumna) => {
-    const esActivaEnMobile = columna.id === estadoTablero.columnaActivaMobileId;
+        const esActivaEnMobile = columna._id === estadoTablero.columnaActivaMobileId;
 
-    const colWrapper = document.createElement("article");
-    colWrapper.className = `col-12 col-md-6 col-lg-3 ${
-        esActivaEnMobile ? "d-block" : "d-none d-md-block"
-    }`;
-    colWrapper.dataset.columnaId = columna.id;
+        const colWrapper = document.createElement("article");
+        colWrapper.className = `col-12 col-md-6 col-lg-3 ${
+            esActivaEnMobile ? "d-block" : "d-none d-md-block"
+        }`;
+        colWrapper.dataset.columnaId = columna._id;
 
-    const headerHTML = `
-        <div class="d-none d-md-flex flex-column gap-2">
-            <h2 class="fs-5 fw-bold m-0">${escaparHTML(columna.titulo)}</h2>
-            <div class="d-flex align-items-center gap-2 flex-wrap">
+        const headerHTML = `
+            <div class="d-none d-md-flex flex-column gap-2">
+                <h2 class="fs-5 fw-bold m-0">${escaparHTML(columna.nombre)}</h2>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <button
+                        type="button"
+                        class="btn btn-soft-planify rounded-pill px-3 py-1 fw-semibold btn-sm btn-renombrar-col"
+                        data-columna-id="${columna._id}"
+                    >
+                    Renombrar
+                    </button>
+                    <button
+                        type="button"
+                        class="btn bg-danger-subtle text-danger-emphasis rounded-pill px-3 py-1 fw-semibold btn-sm border-0 btn-eliminar-col"
+                        data-columna-id="${columna._id}"
+                    >
+                    Eliminar
+                    </button>
+                </div>
                 <button
                     type="button"
-                    class="btn btn-soft-planify rounded-pill px-3 py-1 fw-semibold btn-sm btn-renombrar-col"
-                    data-columna-id="${columna.id}"
+                    class="btn btn-planify rounded-pill py-2 fw-semibold w-100 mt-1 btn-crear-tarea-col"
+                    data-columna-id="${columna._id}"
                 >
-                Renombrar
-                </button>
-                <button
-                    type="button"
-                    class="btn bg-danger-subtle text-danger-emphasis rounded-pill px-3 py-1 fw-semibold btn-sm border-0 btn-eliminar-col"
-                    data-columna-id="${columna.id}"
-                >
-                Eliminar
+                    + Crear tarea
                 </button>
             </div>
-            <button
-                type="button"
-                class="btn btn-planify rounded-pill py-2 fw-semibold w-100 mt-1 btn-crear-tarea-col"
-                data-columna-id="${columna.id}"
-            >
-                + Crear tarea
-            </button>
-        </div>
-    `;
-
-    let tareasHTML = "";
-    if (columna.tareas && columna.tareas.length > 0) {
-        tareasHTML = columna.tareas
-        .map((tarea) => crearTarjetaHTML(tarea, indiceColumna, totalColumnas))
-        .join("");
-    } else {
-        tareasHTML = `
-        <div class="bg-white bg-opacity-50 border border-secondary-subtle rounded-4 p-3 text-center text-secondary small">
-            Sin tareas en esta columna
-        </div>
         `;
-    }
 
-    colWrapper.innerHTML = `
-        <div class="bg-columna rounded-4 p-3 d-flex flex-column gap-3">
-        ${headerHTML}
-        <div class="d-flex flex-column gap-3">
-            ${tareasHTML}
-        </div>
-        </div>
-    `;
+        let tareasHTML = "";
+        if (columna.tareas && columna.tareas.length > 0) {
+            tareasHTML = columna.tareas
+                .map((tarea) => crearTarjetaHTML(tarea, indiceColumna, totalColumnas))
+                .join("");
+        } else {
+            tareasHTML = `
+            <div class="bg-white bg-opacity-50 border border-secondary-subtle rounded-4 p-3 text-center text-secondary small">
+                Sin tareas en esta columna
+            </div>
+            `;
+        }
 
-    columnasContainer.appendChild(colWrapper);
+        colWrapper.innerHTML = `
+            <div class="bg-columna rounded-4 p-3 d-flex flex-column gap-3">
+            ${headerHTML}
+            <div class="d-flex flex-column gap-3">
+                ${tareasHTML}
+            </div>
+            </div>
+        `;
+
+        columnasContainer.appendChild(colWrapper);
     });
 }
 
 /*Construye el HTML de cada tarjeta de tarea*/
 function crearTarjetaHTML(tarea, indiceColumna, totalColumnas) {
-    const clasesRubro = obtenerClasesRubroBootstrap(tarea.rubro);
+    const clasesRubro = obtenerClasesRubroBootstrap(tarea.etiqueta);
     const tieneDescripcion = Boolean(tarea.descripcion && tarea.descripcion.trim().length > 0);
     const esPrimeraColumna = indiceColumna === 0;
     const esUltimaColumna = indiceColumna === totalColumnas - 1;
 
-  // Ícono de descripción (≡): solo visible si la tarea tiene texto en `descripcion`
+    // Ícono de descripción (≡): solo visible si la tarea tiene texto en `descripcion`
     const iconoDescripcionHTML = tieneDescripcion
-    ? `<span class="fw-bold text-secondary fs-5 lh-1" title="${escaparHTML(tarea.descripcion)}" aria-label="Tiene descripción">&#8801;</span>`
-    : "";
+        ? `<span class="fw-bold text-secondary fs-5 lh-1" title="${escaparHTML(tarea.descripcion)}" aria-label="Tiene descripción">&#8801;</span>`
+        : "";
 
-  // Indicador de fecha (Componente de Persona 5)
+    // Indicador de fecha (Componente de Persona 5)
     const indicadorFechaHTML = renderizarIndicadorFechaPersona5(tarea);
 
-  // Flecha izquierda (<): oculta en la primera columna
+    // Flecha izquierda (<): oculta en la primera columna
     const flechaIzquierdaHTML = !esPrimeraColumna
-    ? `<button
-            type="button"
-            class="btn btn-soft-planify rounded-circle btn-circle-sm d-inline-flex align-items-center justify-content-center fw-bold fs-5 p-0 btn-mover-tarea"
-            data-tarea-id="${tarea.id}"
-            data-direccion="anterior"
-            aria-label="Mover a la columna anterior"
-            title="Mover a la columna anterior"
-        >&#8249;</button>`
-    : `<span></span>`;
+        ? `<button
+                type="button"
+                class="btn btn-soft-planify rounded-circle btn-circle-sm d-inline-flex align-items-center justify-content-center fw-bold fs-5 p-0 btn-mover-tarea"
+                data-tarea-id="${tarea._id}"
+                data-direccion="anterior"
+                aria-label="Mover a la columna anterior"
+                title="Mover a la columna anterior"
+            >&#8249;</button>`
+        : `<span></span>`;
 
-  // Flecha derecha (>): oculta en la última columna
+    // Flecha derecha (>): oculta en la última columna
     const flechaDerechaHTML = !esUltimaColumna
-    ? `<button
-            type="button"
-            class="btn btn-soft-planify rounded-circle btn-circle-sm d-inline-flex align-items-center justify-content-center fw-bold fs-5 p-0 btn-mover-tarea"
-            data-tarea-id="${tarea.id}"
-            data-direccion="siguiente"
-            aria-label="Mover a la columna siguiente"
-            title="Mover a la columna siguiente"
-        >&#8250;</button>`
-    : `<span></span>`;
+        ? `<button
+                type="button"
+                class="btn btn-soft-planify rounded-circle btn-circle-sm d-inline-flex align-items-center justify-content-center fw-bold fs-5 p-0 btn-mover-tarea"
+                data-tarea-id="${tarea._id}"
+                data-direccion="siguiente"
+                aria-label="Mover a la columna siguiente"
+                title="Mover a la columna siguiente"
+            >&#8250;</button>`
+        : `<span></span>`;
 
     return `
-    <div class="card border-0 rounded-4 shadow-sm p-3 d-flex flex-column gap-2" data-tarea-id="${tarea.id}">
+    <div class="card border-0 rounded-4 shadow-sm p-3 d-flex flex-column gap-2" data-tarea-id="${tarea._id}">
         <span class="badge rounded-pill align-self-start px-3 py-2 ${clasesRubro}">
-            ${escaparHTML(tarea.rubro)}
+            ${escaparHTML(tarea.etiqueta)}
         </span>
 
         <h3 class="fs-6 fw-bold m-0 mt-1">${escaparHTML(tarea.titulo)}</h3>
@@ -352,14 +300,14 @@ function crearTarjetaHTML(tarea, indiceColumna, totalColumnas) {
             <button
                 type="button"
                 class="btn btn-soft-planify rounded-pill px-3 py-1 fw-semibold btn-sm btn-editar-tarea"
-                data-tarea-id="${tarea.id}"
+                data-tarea-id="${tarea._id}"
             >
                 Editar
             </button>
             <button
                 type="button"
                 class="btn bg-danger-subtle text-danger-emphasis rounded-pill px-3 py-1 fw-semibold btn-sm border-0 btn-eliminar-tarea"
-                data-tarea-id="${tarea.id}"
+                data-tarea-id="${tarea._id}"
             >
                 Eliminar
             </button>
@@ -373,9 +321,9 @@ function crearTarjetaHTML(tarea, indiceColumna, totalColumnas) {
     `;
 }
 
-/*Devuelve las clases de color según el rubro (Proveedores, Locaciones, Catering, Invitados)*/
-function obtenerClasesRubroBootstrap(rubro) {
-    const normalizado = (rubro || "").toLowerCase().trim();
+/*Devuelve las clases de color según la etiqueta (Proveedores, Locaciones, Catering, Invitados)*/
+function obtenerClasesRubroBootstrap(etiqueta) {
+    const normalizado = (etiqueta || "").toLowerCase().trim();
     switch (normalizado) {
         case "proveedores":
             return "bg-soft-planify";
@@ -396,12 +344,28 @@ function renderizarIndicadorFechaPersona5(tarea) {
         return window.crearIndicadorFecha(tarea.fechaLimite);
     }
 
-    const estado = tarea.estadoFecha || "Fecha futura";
+    if (!tarea.fechaLimite) return "";
+
+    const fecha = new Date(tarea.fechaLimite);
+    if (Number.isNaN(fecha.getTime())) return "";
+
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    const limite = new Date(fecha);
+    limite.setHours(0, 0, 0, 0);
+    const diffDias = Math.round((limite - hoy) / (1000 * 60 * 60 * 24));
+
+    let estado = limite.toLocaleDateString("es-AR");
     let clasesFecha = "bg-secondary-subtle text-secondary-emphasis";
 
-    if (estado.toLowerCase().includes("vencida")) {
+    if (diffDias < 0) {
+        estado = "Vencida";
         clasesFecha = "bg-danger-subtle text-danger-emphasis";
-    } else if (estado.toLowerCase().includes("vence")) {
+    } else if (diffDias === 0) {
+        estado = "Vence hoy";
+        clasesFecha = "bg-warning-subtle text-warning-emphasis";
+    } else if (diffDias === 1) {
+        estado = "Vence mañana";
         clasesFecha = "bg-warning-subtle text-warning-emphasis";
     }
 
@@ -414,7 +378,7 @@ async function moverTarea(tareaId, direccion) {
     let indiceTarea = -1;
 
     estadoTablero.columnas.forEach((col, cIdx) => {
-        const tIdx = col.tareas.findIndex((t) => t.id === tareaId);
+        const tIdx = (col.tareas || []).findIndex((t) => t._id === tareaId);
         if (tIdx !== -1) {
             indiceColOrigen = cIdx;
             indiceTarea = tIdx;
@@ -432,25 +396,20 @@ async function moverTarea(tareaId, direccion) {
     const columnaDestino = estadoTablero.columnas[indiceColDestino];
 
     try {
-    const respuesta = await fetch(`/api/tareas/${tareaId}/mover`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-        columnaDestinoId: columnaDestino.id,
-        direccion: direccion
-        })
-    });
-    if (!respuesta.ok) throw new Error("No se pudo mover la tarea");
+        const tareaActualizada = await pedirApi(`/tareas/${tareaId}/mover`, {
+            method: "PATCH",
+            body: JSON.stringify({ columna: columnaDestino._id })
+        });
+
+        estadoTablero.columnas[indiceColOrigen].tareas.splice(indiceTarea, 1);
+        if (!columnaDestino.tareas) columnaDestino.tareas = [];
+        columnaDestino.tareas.push(tareaActualizada);
+        estadoTablero.columnaActivaMobileId = columnaDestino._id;
+
+        renderizarTablero();
     } catch (error) {
-    console.error("Error al mover la tarea en el servidor:", error);
-    return;
+        console.error("Error al mover la tarea en el servidor:", error);
     }
-
-    const [tareaMovida] = estadoTablero.columnas[indiceColOrigen].tareas.splice(indiceTarea, 1);
-    columnaDestino.tareas.push(tareaMovida);
-    estadoTablero.columnaActivaMobileId = columnaDestino.id;
-
-    renderizarTablero();
 }
 
 /*Abre el modal vacío para agregar una nueva columna*/
@@ -463,59 +422,66 @@ function abrirModalNuevaColumna() {
 
 /*Abre el modal con el título cargado para renombrar una columna*/
 function abrirModalRenombrarColumna(columnaId) {
-    const columna = estadoTablero.columnas.find((c) => c.id === columnaId);
+    const columna = estadoTablero.columnas.find((c) => c._id === columnaId);
     if (!columna) return;
 
     modalFormColumnaLabel.textContent = "Renombrar columna";
-    inputColumnaId.value = String(columna.id);
-    inputColumnaTitulo.value = columna.titulo;
+    inputColumnaId.value = columna._id;
+    inputColumnaTitulo.value = columna.nombre;
     modalFormColumnaInstance.show();
 }
 
-/*Crea una nueva columna o guarda el nuevo nombre de una columna existente*/
+/*Crea una nueva columna (POST /api/columnas) o renombra una existente (PUT /api/columnas/:id)*/
 async function guardarColumna(evento) {
     evento.preventDefault();
 
-    const idInput = inputColumnaId.value;
-    const nuevoTitulo = inputColumnaTitulo.value.trim();
-    if (!nuevoTitulo) return;
+    const idInput = inputColumnaId.value.trim();
+    const nuevoNombre = inputColumnaTitulo.value.trim();
+    if (!nuevoNombre) return;
 
-    if (idInput) {
-        const columnaId = Number(idInput);
-        const columna = estadoTablero.columnas.find((c) => c.id === columnaId);
-        if (columna) {
-            columna.titulo = nuevoTitulo;
+    try {
+        if (idInput) {
+            const columnaActualizada = await pedirApi(`/columnas/${idInput}`, {
+                method: "PUT",
+                body: JSON.stringify({ nombre: nuevoNombre })
+            });
+            const columna = estadoTablero.columnas.find((c) => c._id === idInput);
+            if (columna) {
+                columna.nombre = columnaActualizada.nombre;
+            }
+        } else {
+            const nuevaColumna = await pedirApi("/columnas", {
+                method: "POST",
+                body: JSON.stringify({
+                    tablero: estadoTablero._id,
+                    nombre: nuevoNombre
+                })
+            });
+            estadoTablero.columnas.push({
+                ...nuevaColumna,
+                tareas: []
+            });
+            estadoTablero.columnaActivaMobileId = nuevaColumna._id;
         }
-    } else {
-        const nuevoId = Date.now();
-        const maxOrden = estadoTablero.columnas.reduce(
-            (max, col) => Math.max(max, col.orden),
-            0
-        );
-        estadoTablero.columnas.push({
-            id: nuevoId,
-            titulo: nuevoTitulo,
-            orden: maxOrden + 1,
-            tareas: []
-        });
-        estadoTablero.columnaActivaMobileId = nuevoId;
-    }
 
-    modalFormColumnaInstance.hide();
-    renderizarTablero();
+        modalFormColumnaInstance.hide();
+        renderizarTablero();
+    } catch (error) {
+        console.error("Error al guardar la columna en el servidor:", error);
+    }
 }
 
 /*Muestra el modal para eliminar una columna (con confirmación especial si tiene tareas)*/
 function solicitarEliminarColumna(columnaId) {
-    const columna = estadoTablero.columnas.find((c) => c.id === columnaId);
+    const columna = estadoTablero.columnas.find((c) => c._id === columnaId);
     if (!columna) return;
 
-    columnaIdPendienteEliminar = columna.id;
+    columnaIdPendienteEliminar = columna._id;
 
     const cantidadTareas = columna.tareas ? columna.tareas.length : 0;
 
     if (cantidadTareas > 0) {
-        modalEliminarColumnaTitulo.textContent = `La columna «${columna.titulo}» tiene tareas`;
+        modalEliminarColumnaTitulo.textContent = `La columna «${columna.nombre}» tiene tareas`;
 
         if (cantidadTareas === 1) {
             modalEliminarColumnaTexto.textContent = `Si la eliminás, se borrará también su tarea «${columna.tareas[0].titulo}». Esta acción no se puede deshacer.`;
@@ -528,29 +494,39 @@ function solicitarEliminarColumna(columnaId) {
         checkConfirmoBorrarTareas.checked = false;
         btnConfirmarEliminarColumna.textContent = "Eliminar columna y tareas";
         btnConfirmarEliminarColumna.disabled = true;
-        } else {
-        modalEliminarColumnaTitulo.textContent = `¿Eliminar la columna «${columna.titulo}»?`;
+    } else {
+        modalEliminarColumnaTitulo.textContent = `¿Eliminar la columna «${columna.nombre}»?`;
         modalEliminarColumnaTexto.textContent = "Esta columna no tiene tareas. Esta acción no se puede deshacer.";
         contenedorCheckTareas.classList.add("d-none");
         checkConfirmoBorrarTareas.checked = true;
         btnConfirmarEliminarColumna.textContent = "Eliminar columna";
         btnConfirmarEliminarColumna.disabled = false;
-        }
+    }
 
     modalEliminarColumnaInstance.show();
 }
 
-/*Elimina la columna seleccionada tras confirmar en el modal*/
+/*Elimina la columna seleccionada tras confirmar en el modal (DELETE /api/columnas/:id)*/
 async function confirmarEliminarColumna() {
     if (columnaIdPendienteEliminar === null) return;
 
-        estadoTablero.columnas = estadoTablero.columnas.filter(
-        (col) => col.id !== columnaIdPendienteEliminar
-    );
+    const idAEliminar = columnaIdPendienteEliminar;
 
-    columnaIdPendienteEliminar = null;
-    modalEliminarColumnaInstance.hide();
-    renderizarTablero();
+    try {
+        await pedirApi(`/columnas/${idAEliminar}`, {
+            method: "DELETE"
+        });
+
+        estadoTablero.columnas = estadoTablero.columnas.filter(
+            (col) => col._id !== idAEliminar
+        );
+
+        columnaIdPendienteEliminar = null;
+        modalEliminarColumnaInstance.hide();
+        renderizarTablero();
+    } catch (error) {
+        console.error("Error al eliminar la columna en el servidor:", error);
+    }
 }
 
 /*Escapa caracteres especiales para evitar inyección HTML*/

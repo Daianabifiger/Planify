@@ -66,17 +66,17 @@
                             class="btn btn-soft-planify rounded-pill px-3 py-2 fw-semibold d-none d-md-inline-flex align-items-center gap-2"
                         >
                         <!-- &larr; felcha hacia atras que dsp pasa a boton-->
-                        <span>&larr;</span> Volver a inicio
+                            <span>&larr;</span> Volver a inicio
                         </a>
-                        <h1 id="evento-titulo" class="fs-2 fw-bold m-0">Casamiento Sofía y Lucas</h1>
+                        <h1 id="evento-titulo" class="fs-2 fw-bold m-0">Evento</h1>
                     </div>
 
                     <button
-                    type="button"
-                    class="btn btn-planify rounded-pill px-4 py-2 fw-semibold d-none d-md-inline-block"
-                    id="btn-nueva-columna-desktop"
-                    >
-                    + Columna
+                        type="button"
+                        class="btn btn-planify rounded-pill px-4 py-2 fw-semibold d-none d-md-inline-block"
+                        id="btn-nueva-columna-desktop"
+                        >
+                        + Columna
                     </button>
                 </section>
 
@@ -101,34 +101,22 @@
                 <!-- ACCIONES DE COLUMNA EN MÓVIL -->
                 <section class="d-flex d-md-none flex-column gap-2 mt-3">
                     <button
-                    type="button"
-                    class="btn btn-planify rounded-pill py-2 fw-semibold w-100"
-                    id="btn-crear-tarea-mobile"
-                    >
-                    + Crear tarea
+                        type="button"
+                        class="btn btn-planify rounded-pill py-2 fw-semibold w-100"
+                        id="btn-crear-tarea-mobile"
+                        >
+                        + Crear tarea
                     </button>
                     <div class="d-flex gap-2">
-                        <button
-                            type="button"
-                            class="btn btn-soft-planify rounded-pill py-2 fw-semibold flex-fill"
-                            id="btn-renombrar-columna-mobile"
-                        >
+                        <button type="button"class="btn btn-soft-planify rounded-pill py-2 fw-semibold flex-fill"id="btn-renombrar-columna-mobile" >
                             Renombrar
                         </button>
-                        <button
-                            type="button"
-                            class="btn bg-danger-subtle text-danger-emphasis rounded-pill py-2 fw-semibold flex-fill border-0"
-                            id="btn-eliminar-columna-mobile"
-                        >
+                        <button type="button" class="btn bg-danger-subtle text-danger-emphasis rounded-pill py-2 fw-semibold flex-fill border-0" id="btn-eliminar-columna-mobile">
                             Eliminar columna
                         </button>
                     </div>
-                    <button
-                    type="button"
-                    class="btn btn-soft-planify rounded-pill py-2 fw-semibold w-100"
-                    id="btn-nueva-columna-mobile"
-                    >
-                    + Columna
+                    <button type="button" class="btn btn-soft-planify rounded-pill py-2 fw-semibold w-100" id="btn-nueva-columna-mobile" >
+                        + Columna
                     </button>
                 </section>
 
@@ -239,6 +227,9 @@
 
         <!-- Bootstrap 5.3 JS Bundle -->
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <!-- Sesión y cliente API -->
+        <script src="js/sesion.js"></script>
+        <script src="js/api.js"></script>
         <!-- Lógica del Tablero Interno (Persona 4) -->
         <script src="js/tablero.js"></script>
     </body>
