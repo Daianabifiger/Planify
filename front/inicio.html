@@ -23,7 +23,6 @@
           </form>
           <button id="botonCerrarSesion" type="button" class="btn btn-light rounded-pill">Cerrar sesión</button>
         </div>
-
       </div>
     </nav>
 
@@ -58,66 +57,111 @@
           </div>
 
           <div class="modal-body">
-            <p class="fw-semibold mb-2">Tipo de evento</p>
-
-            <div class="btn-group w-100 mb-3" role="group" aria-label="Tipo de evento">
-              <input type="radio" class="btn-check" name="tipoEvento" id="tipoCasamiento" value="casamiento.jpg" checked>
-              <label class="btn btn-outline-primary rounded-start-pill" for="tipoCasamiento">Casamiento</label>
-              <input type="radio" class="btn-check" name="tipoEvento" id="tipoCumpleanos" value="cumpleanos.jpg">
-              <label class="btn btn-outline-primary" for="tipoCumpleanos">Cumpleaños</label>
-              <input type="radio" class="btn-check" name="tipoEvento" id="tipoEgreso" value="egreso.jpg">
-              <label class="btn btn-outline-primary rounded-end-pill" for="tipoEgreso">Egreso</label>
-            </div>
-
-            <div class="ratio ratio-21x9 rounded-4 overflow-hidden mb-3">
-              <img id="imagenPrevia" src="img/casamiento.svg" class="object-fit-cover" alt="Imagen del tipo de evento">
+            <div class="mb-3">
+              <label for="tituloNuevo" class="form-label fw-semibold">Nombre del tablero</label>
+              <input type="text" class="form-control rounded-pill px-3" id="tituloNuevo" maxlength="80" required>
+              <div class="invalid-feedback">El nombre es obligatorio.</div>
             </div>
 
             <div class="mb-3">
-              <label for="tituloNuevo" class="form-label fw-semibold">Título del tablero</label>
-              <input type="text" class="form-control rounded-pill px-3" id="tituloNuevo" maxlength="80" required>
-              <div class="invalid-feedback">El título es obligatorio.</div>
+              <span class="form-label d-block fw-semibold">Tipo de evento</span>
+              <div class="d-flex flex-wrap gap-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="tipoEvento" id="crearTipoCasamiento" value="casamiento" checked>
+                  <label class="form-check-label" for="crearTipoCasamiento">Casamiento</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="tipoEvento" id="crearTipoCumpleanos" value="cumpleanos">
+                  <label class="form-check-label" for="crearTipoCumpleanos">Cumpleaños</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="tipoEvento" id="crearTipoEgreso" value="egreso">
+                  <label class="form-check-label" for="crearTipoEgreso">Egreso</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="tipoEvento" id="crearTipoOtro" value="otro">
+                  <label class="form-check-label" for="crearTipoOtro">Otro</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="tipoEvento" id="crearTipoSinImagen" value="sin_imagen">
+                  <label class="form-check-label" for="crearTipoSinImagen">Sin imagen (color por defecto)</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="ratio ratio-21x9 rounded-3 overflow-hidden mb-3">
+              <img id="imagenPrevia" class="object-fit-cover" alt="">
             </div>
 
             <div class="form-check">
               <input class="form-check-input" type="checkbox" id="checkDestacado">
-              <label class="form-check-label" for="checkDestacado">Marcar como destacado</label>
+              <label class="form-check-label" for="checkDestacado">Marcar como tablero destacado</label>
             </div>
-          </div>
 
-          <div id="errorCrear" class="alert alert-danger rounded-4 d-none mx-3 mb-0" role="alert"></div>
+            <div id="errorCrear" class="alert alert-danger rounded-4 d-none mt-3 mb-0" role="alert"></div>
+          </div>
 
           <div class="modal-footer border-0 pt-0">
             <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancelar</button>
             <button id="botonCrear" type="submit" class="btn btn-primary rounded-pill px-4">Crear</button>
           </div>
-
         </form>
       </div>
     </div>
 
-    <!-- Modal: renombrar tablero -->
+    <!-- Modal: editar tablero -->
     <div class="modal fade" id="modalRenombrar" tabindex="-1" aria-labelledby="tituloModalRenombrar" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
         <form id="formRenombrar" class="modal-content border-0 rounded-4" novalidate>
           <div class="modal-header border-0 pb-0">
-            <h2 class="modal-title h5 fw-bold" id="tituloModalRenombrar">Renombrar tablero</h2>
+            <h2 class="modal-title h5 fw-bold" id="tituloModalRenombrar">Editar tablero</h2>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
           </div>
 
           <div class="modal-body">
-            <label for="nombreEditado" class="form-label fw-semibold">Nuevo nombre</label>
-            <input type="text" class="form-control rounded-pill px-3" id="nombreEditado" maxlength="80" required>
-            <div class="invalid-feedback">El nombre es obligatorio.</div>
+            <div class="mb-3">
+              <label for="nombreEditado" class="form-label fw-semibold">Nombre del tablero</label>
+              <input type="text" class="form-control rounded-pill px-3" id="nombreEditado" maxlength="80" required>
+              <div class="invalid-feedback">El nombre es obligatorio.</div>
+            </div>
+
+            <div class="mb-3">
+              <span class="form-label d-block fw-semibold">Tipo de evento</span>
+              <div class="d-flex flex-wrap gap-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="tipoEventoEditar" id="editTipoCasamiento" value="casamiento">
+                  <label class="form-check-label" for="editTipoCasamiento">Casamiento</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="tipoEventoEditar" id="editTipoCumpleanos" value="cumpleanos">
+                  <label class="form-check-label" for="editTipoCumpleanos">Cumpleaños</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="tipoEventoEditar" id="editTipoEgreso" value="egreso">
+                  <label class="form-check-label" for="editTipoEgreso">Egreso</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="tipoEventoEditar" id="editTipoOtro" value="otro">
+                  <label class="form-check-label" for="editTipoOtro">Otro</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="tipoEventoEditar" id="editTipoSinImagen" value="sin_imagen">
+                  <label class="form-check-label" for="editTipoSinImagen">Sin imagen (color por defecto)</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="ratio ratio-21x9 rounded-3 overflow-hidden mb-2">
+              <img id="imagenPreviaEditar" class="object-fit-cover" alt="">
+            </div>
+
+            <div id="errorRenombrar" class="alert alert-danger rounded-4 d-none mt-3 mb-0" role="alert"></div>
           </div>
 
-          <div id="errorRenombrar" class="alert alert-danger rounded-4 d-none mx-3 mb-0" role="alert"></div>
-          
           <div class="modal-footer border-0 pt-0">
             <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancelar</button>
             <button id="botonGuardarNombre" type="submit" class="btn btn-primary rounded-pill px-4">Guardar</button>
           </div>
-
         </form>
       </div>
     </div>
@@ -142,7 +186,6 @@
             <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancelar</button>
             <button id="botonConfirmarEliminar" type="button" class="btn btn-danger rounded-pill px-4">Eliminar tablero</button>
           </div>
-
         </div>
       </div>
     </div>
