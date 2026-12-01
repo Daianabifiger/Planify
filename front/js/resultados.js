@@ -2,32 +2,13 @@
 const PAGINA_TABLERO = "tablero.html";
 const ETIQUETAS_TIPO = { tablero: "Tablero", columna: "Columna", tarea: "Tarea" };
 
-// Datos de prueba (en el paso 6 se reemplazan por la respuesta de la API)
-const TABLEROS_DE_PRUEBA = [
-  { _id: "1", nombre: "Casamiento Sofía & Lucas" },
-  { _id: "2", nombre: "Cumpleaños de 15 - Valentina" },
-  { _id: "3", nombre: "Fiesta de Egresados 5to Año" },
-];
-const COLUMNAS_DE_PRUEBA = [
-  { _id: "c1", tableroId: "1", nombre: "Por confirmar" },
-  { _id: "c2", tableroId: "1", nombre: "En gestión" },
-  { _id: "c3", tableroId: "1", nombre: "Confirmado" },
-  { _id: "c4", tableroId: "1", nombre: "Listo" },
-  { _id: "c5", tableroId: "2", nombre: "Por confirmar" },
-  { _id: "c6", tableroId: "3", nombre: "Por confirmar" },
-];
-const TAREAS_DE_PRUEBA = [
-  { _id: "t1", columnaId: "c1", titulo: "Definir menú vegetariano y sin TACC", descripcion: "Confirmar cantidad exacta de platos especiales con el servicio de catering." },
-  { _id: "t2", columnaId: "c2", titulo: "Visita técnica a Estancia Los Robles", descripcion: "Revisar iluminación del salón principal y plan B por lluvia." },
-  { _id: "t3", columnaId: "c3", titulo: "Seña DJ y sonido principal", descripcion: "Contrato firmado y transferencia del 50% enviada." },
-  { _id: "t4", columnaId: "c5", titulo: "Pedir presupuesto de barra de tragos", descripcion: "Consultar opciones sin alcohol para adolescentes." },
-];
-
 // ================= SELECTORES =================
 const tituloResultados = document.querySelector("#tituloResultados");
 const cantidadResultados = document.querySelector("#cantidadResultados");
 const listaResultados = document.querySelector("#listaResultados");
 const mensajeSinResultados = document.querySelector("#mensajeSinResultados");
+const indicadorCarga = document.querySelector("#indicadorCarga");
+const alertaError = document.querySelector("#alertaError");
 
 // ================= FUNCIONES =================
 function leerTextoBuscado() {
@@ -38,26 +19,40 @@ function textoCantidad(cantidad) {
   return cantidad === 1 ? "1 resultado" : `${cantidad} resultados`;
 }
 
-// ---- Datos (en el paso 6 se reemplaza por un pedido a la API) ----
-function pedirBusqueda(texto) {
-  // GET /api/tareas/buscar?q=texto
+// ---- Datos (pedidos a la API) ----
+// Las tareas se buscan en GET /api/tareas/buscar; los tableros y las columnas se filtran acá
+async function pedirBusqueda(texto) {
   const buscado = normalizarTexto(texto);
   const coincide = (valor) => normalizarTexto(valor).includes(buscado);
+
+  const [tareas, tableros] = await Promise.all([
+    pedirApi(`/tareas/buscar?q=${encodeURIComponent(texto)}`),
+    pedirApi("/tableros"),
+  ]);
+  const columnasPorTablero = await Promise.all(
+    tableros.map((tablero) => pedirApi(`/tableros/${tablero._id}/columnas`))
+  );
+
   const resultados = [];
 
-  TABLEROS_DE_PRUEBA.filter((tablero) => coincide(tablero.nombre)).forEach((tablero) => {
+  tableros.filter((tablero) => coincide(tablero.nombre)).forEach((tablero) => {
     resultados.push({ tipo: "tablero", titulo: tablero.nombre, tableroId: tablero._id, tableroNombre: tablero.nombre });
   });
 
-  COLUMNAS_DE_PRUEBA.filter((columna) => coincide(columna.nombre)).forEach((columna) => {
-    const tablero = TABLEROS_DE_PRUEBA.find((item) => item._id === columna.tableroId);
-    resultados.push({ tipo: "columna", titulo: columna.nombre, tableroId: tablero._id, tableroNombre: tablero.nombre });
+  tableros.forEach((tablero, indice) => {
+    columnasPorTablero[indice].filter((columna) => coincide(columna.nombre)).forEach((columna) => {
+      resultados.push({ tipo: "columna", titulo: columna.nombre, tableroId: tablero._id, tableroNombre: tablero.nombre });
+    });
   });
 
-  TAREAS_DE_PRUEBA.filter((tarea) => coincide(tarea.titulo) || coincide(tarea.descripcion)).forEach((tarea) => {
-    const columna = COLUMNAS_DE_PRUEBA.find((item) => item._id === tarea.columnaId);
-    const tablero = TABLEROS_DE_PRUEBA.find((item) => item._id === columna.tableroId);
-    resultados.push({ tipo: "tarea", titulo: tarea.titulo, tableroId: tablero._id, tableroNombre: tablero.nombre, columnaNombre: columna.nombre });
+  tareas.forEach((tarea) => {
+    resultados.push({
+      tipo: "tarea",
+      titulo: tarea.titulo,
+      tableroId: tarea.tablero._id,
+      tableroNombre: tarea.tablero.nombre,
+      columnaNombre: tarea.columna.nombre,
+    });
   });
 
   return resultados;
@@ -99,7 +94,7 @@ function mostrarResultados(texto, resultados) {
   }
 }
 
-function iniciarBusqueda() {
+async function iniciarBusqueda() {
   const texto = leerTextoBuscado();
 
   if (texto === "") {
@@ -108,7 +103,17 @@ function iniciarBusqueda() {
     return;
   }
 
-  mostrarResultados(texto, pedirBusqueda(texto));
+  tituloResultados.textContent = `Buscando «${texto}»...`;
+  indicadorCarga.classList.remove("d-none");
+  try {
+    mostrarResultados(texto, await pedirBusqueda(texto));
+  } catch (error) {
+    tituloResultados.textContent = `Resultados para «${texto}»`;
+    alertaError.textContent = error.message;
+    alertaError.classList.remove("d-none");
+  } finally {
+    indicadorCarga.classList.add("d-none");
+  }
 }
 
 // ================= EVENTOS =================

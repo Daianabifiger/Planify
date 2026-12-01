@@ -1,9 +1,7 @@
 // ================= VARIABLES =================
 const API_URL = "http://localhost:4000";
-const USAR_DATOS_DE_PRUEBA = true; // pasar a false cuando el back esté listo
 const CLAVE_TOKEN = "planify_token";
 const PAGINA_INICIO = "inicio.html";
-const USUARIO_DE_PRUEBA = { email: "admin@planify.com", password: "admin1234" };
 
 // ================= SELECTORES =================
 const formulario = document.querySelector("#formLogin");
@@ -40,18 +38,6 @@ function irAInicio() {
   window.location.href = PAGINA_INICIO;
 }
 
-function esperar(milisegundos) {
-  return new Promise((resolver) => setTimeout(resolver, milisegundos));
-}
-
-async function pedirLoginDePrueba(email, password) {
-  await esperar(500);
-  if (email !== USUARIO_DE_PRUEBA.email || password !== USUARIO_DE_PRUEBA.password) {
-    throw new Error("Email o contraseña incorrectos.");
-  }
-  return "token-de-prueba";
-}
-
 async function pedirLoginAlBack(email, password) {
   const respuesta = await fetch(`${API_URL}/api/auth/login`, {
     method: "POST",
@@ -75,9 +61,7 @@ async function iniciarSesion(evento) {
   try {
     const email = inputEmail.value.trim();
     const password = inputPassword.value;
-    const token = USAR_DATOS_DE_PRUEBA
-      ? await pedirLoginDePrueba(email, password)
-      : await pedirLoginAlBack(email, password);
+    const token = await pedirLoginAlBack(email, password);
     guardarSesion(token);
     irAInicio();
   } catch (error) {
