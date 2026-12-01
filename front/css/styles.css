@@ -1,0 +1,42 @@
+:root {
+  --bs-body-bg: #f5f6fa;
+  --bs-body-color: #1f2433;
+}
+
+.btn-primary {
+  --bs-btn-bg: #5b4bdb;
+  --bs-btn-border-color: #5b4bdb;
+  --bs-btn-hover-bg: #4a3cc0;
+  --bs-btn-hover-border-color: #4a3cc0;
+  --bs-btn-active-bg: #4a3cc0;
+  --bs-btn-active-border-color: #4a3cc0;
+  --bs-btn-disabled-bg: #5b4bdb;
+  --bs-btn-disabled-border-color: #5b4bdb;
+}
+
+.text-primary {
+  color: #5b4bdb !important;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #5b4bdb;
+  --bs-btn-border-color: #5b4bdb;
+  --bs-btn-hover-bg: #5b4bdb;
+  --bs-btn-hover-border-color: #5b4bdb;
+  --bs-btn-active-bg: #5b4bdb;
+  --bs-btn-active-border-color: #5b4bdb;
+}
+
+.btn-danger {
+  --bs-btn-bg: #a32d2d;
+  --bs-btn-border-color: #a32d2d;
+  --bs-btn-hover-bg: #8a2424;
+  --bs-btn-hover-border-color: #8a2424;
+  --bs-btn-active-bg: #8a2424;
+  --bs-btn-active-border-color: #8a2424;
+}
+
+.form-check-input:checked {
+  background-color: #5b4bdb;
+  border-color: #5b4bdb;
+}

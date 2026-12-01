@@ -4,7 +4,9 @@ const cors = require('cors');
 const conectarDB = require('./config/db');
 
 const authRoutes = require('./routes/authRoutes');
-
+const tableroRoutes = require('./routes/tableroRoutes');
+const columnaRoutes = require('./routes/columnaRoutes');
+const tareaRoutes = require('./routes/tareaRoutes');
 const app = express();
 
 // Conectar a MongoDB
@@ -16,6 +18,9 @@ app.use(express.json());
 
 // Rutas
 app.use('/api/auth', authRoutes);
+app.use('/api/tableros', tableroRoutes);
+app.use('/api/columnas', columnaRoutes);
+app.use('/api/tareas', tareaRoutes);
 
 // Ruta de prueba para verificar que el servidor responde
 app.get('/', (req, res) => {
