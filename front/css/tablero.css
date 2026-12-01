@@ -15,6 +15,11 @@
     background-color: var(--planify-column-bg);
 }
 
+.bg-login {
+    background-color: var(--planify-purple);
+}
+
+
 /* Botón violeta principal de Planify */
 .btn-planify,
 .btn-planify:hover,
