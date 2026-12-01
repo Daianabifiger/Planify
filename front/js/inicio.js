@@ -6,11 +6,6 @@ const IMAGENES_PREDETERMINADAS = {
   egreso: "img/egreso.svg",
   otro: "img/otro.svg",
 };
-const TABLEROS_DE_PRUEBA = [
-  { _id: "1", nombre: "Casamiento Sofía & Lucas", color: "casamiento.jpg", destacado: true, cantidadTareas: 5 },
-  { _id: "2", nombre: "Cumpleaños de 15 - Valentina", color: "cumpleanos.jpg", destacado: false, cantidadTareas: 3 },
-  { _id: "3", nombre: "Fiesta de Egresados 5to Año", color: "egreso.jpg", destacado: true, cantidadTareas: 1 },
-];
 let tableros = [];
 let tableroSeleccionado = null;
 
@@ -19,6 +14,8 @@ const listaTableros = document.querySelector("#listaTableros");
 const mensajeVacio = document.querySelector("#mensajeVacio");
 const seccionDestacados = document.querySelector("#seccionDestacados");
 const listaDestacados = document.querySelector("#listaDestacados");
+const indicadorCarga = document.querySelector("#indicadorCarga");
+const alertaError = document.querySelector("#alertaError");
 
 const elementoModalCrear = document.querySelector("#modalCrear");
 const formCrear = document.querySelector("#formCrear");
@@ -26,14 +23,19 @@ const radiosTipo = document.querySelectorAll('input[name="tipoEvento"]');
 const imagenPrevia = document.querySelector("#imagenPrevia");
 const tituloNuevo = document.querySelector("#tituloNuevo");
 const checkDestacado = document.querySelector("#checkDestacado");
+const botonCrear = document.querySelector("#botonCrear");
+const errorCrear = document.querySelector("#errorCrear");
 
 const elementoModalRenombrar = document.querySelector("#modalRenombrar");
 const formRenombrar = document.querySelector("#formRenombrar");
 const nombreEditado = document.querySelector("#nombreEditado");
+const botonGuardarNombre = document.querySelector("#botonGuardarNombre");
+const errorRenombrar = document.querySelector("#errorRenombrar");
 
 const elementoModalEliminar = document.querySelector("#modalEliminar");
 const nombreAEliminar = document.querySelector("#nombreAEliminar");
 const botonConfirmarEliminar = document.querySelector("#botonConfirmarEliminar");
+const errorEliminar = document.querySelector("#errorEliminar");
 
 const modalCrear = new bootstrap.Modal(elementoModalCrear);
 const modalRenombrar = new bootstrap.Modal(elementoModalRenombrar);
@@ -55,25 +57,45 @@ function buscarTablero(id) {
   return tableros.find((tablero) => tablero._id === id);
 }
 
-// ---- Datos (en el paso 6 se reemplazan por pedidos a la API) ----
-function cargarTableros() {
-  // GET /api/tableros
-  tableros = TABLEROS_DE_PRUEBA;
-  mostrarTableros();
+function mostrarCarga(cargando) {
+  indicadorCarga.classList.toggle("d-none", !cargando);
 }
 
-function crearTablero(datos) {
-  // POST /api/tableros
-  tableros.push({ _id: String(Date.now()), cantidadTareas: 0, ...datos });
+function mostrarError(elemento, mensaje) {
+  elemento.textContent = mensaje;
+  elemento.classList.remove("d-none");
 }
 
-function actualizarTablero(id, cambios) {
-  // PUT /api/tableros/:id
-  Object.assign(buscarTablero(id), cambios);
+function ocultarError(elemento) {
+  elemento.classList.add("d-none");
 }
 
-function eliminarTablero(id) {
-  // DELETE /api/tableros/:id
+// ---- Datos (pedidos a la API) ----
+async function cargarTableros() {
+  ocultarError(alertaError);
+  mostrarCarga(true);
+  try {
+    tableros = await pedirApi("/tableros");
+    mostrarTableros();
+  } catch (error) {
+    mostrarError(alertaError, error.message);
+  } finally {
+    mostrarCarga(false);
+  }
+}
+
+async function crearTablero(datos) {
+  const nuevo = await pedirApi("/tableros", { method: "POST", body: JSON.stringify(datos) });
+  tableros.unshift({ cantidadTareas: 0, ...nuevo });
+}
+
+async function actualizarTablero(id, cambios) {
+  const actualizado = await pedirApi(`/tableros/${id}`, { method: "PUT", body: JSON.stringify(cambios) });
+  Object.assign(buscarTablero(id), actualizado);
+}
+
+async function eliminarTablero(id) {
+  await pedirApi(`/tableros/${id}`, { method: "DELETE" });
   tableros = tableros.filter((tablero) => tablero._id !== id);
 }
 
@@ -165,58 +187,90 @@ function actualizarImagenPrevia() {
 function limpiarFormCrear() {
   formCrear.reset();
   formCrear.classList.remove("was-validated");
+  ocultarError(errorCrear);
   actualizarImagenPrevia();
 }
 
-function enviarFormCrear(evento) {
+async function enviarFormCrear(evento) {
   evento.preventDefault();
   tituloNuevo.value = tituloNuevo.value.trim();
   formCrear.classList.add("was-validated");
   if (!formCrear.checkValidity()) return;
 
-  const tipoElegido = document.querySelector('input[name="tipoEvento"]:checked');
-  crearTablero({
-    nombre: tituloNuevo.value,
-    color: tipoElegido.value,
-    destacado: checkDestacado.checked,
-  });
-  mostrarTableros();
-  modalCrear.hide();
+  ocultarError(errorCrear);
+  botonCrear.disabled = true;
+  try {
+    const tipoElegido = document.querySelector('input[name="tipoEvento"]:checked');
+    await crearTablero({
+      nombre: tituloNuevo.value,
+      color: tipoElegido.value,
+      destacado: checkDestacado.checked,
+    });
+    mostrarTableros();
+    modalCrear.hide();
+  } catch (error) {
+    mostrarError(errorCrear, error.message);
+  } finally {
+    botonCrear.disabled = false;
+  }
 }
 
 // ---- Renombrar tablero ----
 function abrirRenombrar(tablero) {
   nombreEditado.value = tablero.nombre;
   formRenombrar.classList.remove("was-validated");
+  ocultarError(errorRenombrar);
   modalRenombrar.show();
 }
 
-function enviarFormRenombrar(evento) {
+async function enviarFormRenombrar(evento) {
   evento.preventDefault();
   nombreEditado.value = nombreEditado.value.trim();
   formRenombrar.classList.add("was-validated");
   if (!formRenombrar.checkValidity()) return;
 
-  actualizarTablero(tableroSeleccionado._id, { nombre: nombreEditado.value });
-  mostrarTableros();
-  modalRenombrar.hide();
+  ocultarError(errorRenombrar);
+  botonGuardarNombre.disabled = true;
+  try {
+    await actualizarTablero(tableroSeleccionado._id, { nombre: nombreEditado.value });
+    mostrarTableros();
+    modalRenombrar.hide();
+  } catch (error) {
+    mostrarError(errorRenombrar, error.message);
+  } finally {
+    botonGuardarNombre.disabled = false;
+  }
 }
 
 // ---- Destacar y eliminar ----
-function alternarDestacado(tablero) {
-  actualizarTablero(tablero._id, { destacado: !tablero.destacado });
-  mostrarTableros();
+async function alternarDestacado(tablero) {
+  ocultarError(alertaError);
+  try {
+    await actualizarTablero(tablero._id, { destacado: !tablero.destacado });
+    mostrarTableros();
+  } catch (error) {
+    mostrarError(alertaError, error.message);
+  }
 }
 
 function abrirEliminar(tablero) {
   nombreAEliminar.textContent = tablero.nombre;
+  ocultarError(errorEliminar);
   modalEliminar.show();
 }
 
-function confirmarEliminar() {
-  eliminarTablero(tableroSeleccionado._id);
-  mostrarTableros();
-  modalEliminar.hide();
+async function confirmarEliminar() {
+  ocultarError(errorEliminar);
+  botonConfirmarEliminar.disabled = true;
+  try {
+    await eliminarTablero(tableroSeleccionado._id);
+    mostrarTableros();
+    modalEliminar.hide();
+  } catch (error) {
+    mostrarError(errorEliminar, error.message);
+  } finally {
+    botonConfirmarEliminar.disabled = false;
+  }
 }
 
 // ---- Acciones del menú de cada tarjeta ----
