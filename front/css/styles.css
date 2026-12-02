@@ -4,10 +4,18 @@
   --planify-soft: #f1f0fe;
   --planify-soft-hover: #e4e1fc;
   --planify-soft-text: #483ac4;
-  --planify-column-bg: #eef0f6;
+  --planify-column-bg: #f1f0fe;
+  --planify-board-overlay: rgba(247, 248, 252, 0.88);
+  --planify-panel-bg: #ffffff;
   --planify-border: #e5e7eb;
   --planify-danger: #dc3545;
   --planify-danger-hover: #8a2424;
+  --planify-priority-high-bg: #fce8e8;
+  --planify-priority-high-text: #8a2424;
+  --planify-priority-medium-bg: #fff3cd;
+  --planify-priority-medium-text: #664d03;
+  --planify-priority-low-bg: #ebe9fe;
+  --planify-priority-low-text: #483ac4;
   --planify-text: #1f2937;
   --planify-body-bg: #f7f8fc;
   --planify-white: #ffffff;
@@ -29,10 +37,19 @@
   --planify-soft: #25223d;
   --planify-soft-hover: #36314f;
   --planify-soft-text: #d6d1ff;
+  --planify-column-bg: #25223d;
+  --planify-board-overlay: rgba(18, 19, 26, 0.86);
+  --planify-panel-bg: #1b1d27;
   --planify-text: var(--planify-dark-text);
   --planify-body-bg: var(--planify-dark-bg);
   --planify-navbar: var(--planify-dark-navbar);
   --planify-border: #363a4f;
+  --planify-priority-high-bg: #48252b;
+  --planify-priority-high-text: #ffb4ba;
+  --planify-priority-medium-bg: #4a3b1e;
+  --planify-priority-medium-text: #ffe08a;
+  --planify-priority-low-bg: #25223d;
+  --planify-priority-low-text: #d6d1ff;
   --bs-body-bg: var(--planify-body-bg);
   --bs-body-color: var(--planify-text);
 }
@@ -63,8 +80,46 @@ body {
 }
 
 .tablero-workspace {
+  background-color: var(--planify-body-bg);
+  background-image: linear-gradient(var(--planify-board-overlay), var(--planify-board-overlay));
   background-size: cover;
   background-position: center;
+}
+
+.tablero-heading {
+  padding: 1rem;
+  border-radius: 1rem;
+  background-color: var(--planify-panel-bg);
+}
+
+.badge-planify {
+  background-color: var(--planify-soft);
+  color: var(--planify-soft-text);
+}
+
+.badge-prioridad-alta {
+  background-color: var(--planify-priority-high-bg);
+  color: var(--planify-priority-high-text);
+}
+
+.badge-prioridad-media {
+  background-color: var(--planify-priority-medium-bg);
+  color: var(--planify-priority-medium-text);
+}
+
+.badge-prioridad-baja {
+  background-color: var(--planify-priority-low-bg);
+  color: var(--planify-priority-low-text);
+}
+
+.badge-prioridad-otra {
+  background-color: var(--planify-soft);
+  color: var(--planify-soft-text);
+}
+
+.task-description {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .btn-circle-sm {
