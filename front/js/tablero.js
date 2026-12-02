@@ -1,4 +1,10 @@
 let columnaIdPendienteEliminar = null;
+const IMAGENES_TABLERO = {
+    casamiento: "img/casamiento.jpg",
+    cumpleanos: "img/cumpleanos.jpg",
+    egreso: "img/egreso.jpg"
+};
+const CAPA_FONDO_TABLERO = "linear-gradient(var(--planify-board-overlay), var(--planify-board-overlay))";
 
 const params = new URLSearchParams(window.location.search); // lee el id del tablero por URL
 
@@ -119,21 +125,30 @@ function aplicarEncabezadoYFondo() {
     eventoTitulo.textContent = estadoTablero.nombre;
 
     const fondo = (estadoTablero.color || "").trim();
+    tableroMain.style.backgroundColor = "";
+    tableroMain.style.backgroundImage = CAPA_FONDO_TABLERO;
     if (!fondo) {
-        tableroMain.style.backgroundColor = "";
-        tableroMain.style.backgroundImage = "none";
         return;
     }
 
-    const esColorCSS = fondo.startsWith("#") || fondo.startsWith("rgb") || fondo.startsWith("hsl");
-    if (esColorCSS) {
+    if (CSS.supports("color", fondo)) {
         tableroMain.style.backgroundColor = fondo;
-        tableroMain.style.backgroundImage = "none";
-    } else {
-        tableroMain.style.backgroundColor = "";
-        tableroMain.style.backgroundImage = fondo.startsWith("url")
-            ? fondo
-            : `url('${fondo}')`;
+        return;
+    }
+
+    if (fondo.startsWith("url(")) {
+        tableroMain.style.backgroundImage = `${CAPA_FONDO_TABLERO}, ${fondo}`;
+        return;
+    }
+
+    const nombreImagen = fondo.split(/[\\/]/).pop().toLowerCase();
+    const nombreBase = nombreImagen.replace(/\.[^.]+$/, "");
+    const rutaImagen = IMAGENES_TABLERO[nombreBase]
+        || (/^(https?:\/\/|\/|\.\/|\.\.\/|img\/|[a-z]:[\\/])/i.test(fondo) ? fondo : null)
+        || (/\.(jpg|jpeg|png|svg|webp)$/i.test(nombreImagen) ? `img/${nombreImagen}` : null);
+
+    if (rutaImagen) {
+        tableroMain.style.backgroundImage = `${CAPA_FONDO_TABLERO}, url("${rutaImagen}")`;
     }
 }
 
@@ -246,18 +261,17 @@ function renderizarColumnas() {
 
 /*Construye el HTML de cada tarjeta de tarea*/
 function crearTarjetaHTML(tarea, indiceColumna, totalColumnas) {
-    const clasesRubro = obtenerClasesRubroBootstrap(tarea.etiqueta);
-    const tieneDescripcion = Boolean(tarea.descripcion && tarea.descripcion.trim().length > 0);
+    const clasesRubro = "badge-planify";
+    const descripcion = typeof tarea.descripcion === "string" ? tarea.descripcion.trim() : "";
     const esPrimeraColumna = indiceColumna === 0;
     const esUltimaColumna = indiceColumna === totalColumnas - 1;
 
-    // Ícono de descripción (≡): solo visible si la tarea tiene texto en `descripcion`
-    const iconoDescripcionHTML = tieneDescripcion
-        ? `<span class="fw-bold text-secondary fs-5 lh-1" title="${escaparHTML(tarea.descripcion)}" aria-label="Tiene descripción">&#8801;</span>`
+    const descripcionHTML = descripcion
+        ? `<p class="task-description text-secondary small mb-0">${escaparHTML(descripcion)}</p>`
         : "";
 
-    // Indicador de fecha (Componente de Persona 5)
     const indicadorFechaHTML = renderizarIndicadorFechaPersona5(tarea);
+    const indicadorPrioridadHTML = renderizarIndicadorPrioridad(tarea.prioridad);
 
     // Flecha izquierda (<): oculta en la primera columna
     const flechaIzquierdaHTML = !esPrimeraColumna
@@ -293,8 +307,10 @@ function crearTarjetaHTML(tarea, indiceColumna, totalColumnas) {
 
         <div class="d-flex align-items-center gap-2 flex-wrap">
             ${indicadorFechaHTML}
-            ${iconoDescripcionHTML}
+            ${indicadorPrioridadHTML}
         </div>
+
+        ${descripcionHTML}
 
         <div class="d-flex align-items-center gap-2 mt-1">
             <button
@@ -321,21 +337,16 @@ function crearTarjetaHTML(tarea, indiceColumna, totalColumnas) {
     `;
 }
 
-/*Devuelve las clases de color según la etiqueta (Proveedores, Locaciones, Catering, Invitados)*/
-function obtenerClasesRubroBootstrap(etiqueta) {
-    const normalizado = (etiqueta || "").toLowerCase().trim();
-    switch (normalizado) {
-        case "proveedores":
-            return "bg-soft-planify";
-        case "locaciones":
-            return "bg-success-subtle text-success-emphasis";
-        case "catering":
-            return "bg-primary-subtle text-primary-emphasis";
-        case "invitados":
-            return "bg-danger-subtle text-danger-emphasis";
-        default:
-            return "bg-secondary-subtle text-secondary-emphasis";
-    }
+function renderizarIndicadorPrioridad(prioridad) {
+    const valor = typeof prioridad === "string" ? prioridad.trim() : "";
+    if (!valor) return "";
+
+    const normalizada = valor.toLowerCase();
+    const clase = ["alta", "media", "baja"].includes(normalizada)
+        ? `badge-prioridad-${normalizada}`
+        : "badge-prioridad-otra";
+
+    return `<span class="badge rounded-pill ${clase}">Prioridad ${escaparHTML(valor)}</span>`;
 }
 
 /*Punto de integración del componente de indicador de fecha (armado por la Persona 5)*/

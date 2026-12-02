@@ -5,7 +5,6 @@ const IMAGENES_PREDETERMINADAS = {
   casamiento: "img/casamiento.jpg",
   cumpleanos: "img/cumpleanos.jpg",
   egreso: "img/egreso.jpg",
-  otro: "img/otro.svg",
 };
 let tableros = [];
 let tableroSeleccionado = null;
