@@ -179,7 +179,7 @@ function crearMenuTarjeta(tablero) {
 }
 
 function crearInsignia() {
-  const insignia = crearElemento("span", "badge rounded-pill badge-destacado");
+  const insignia = crearElemento("span", "badge rounded-pill text-bg-light");
   insignia.append(crearElemento("i", "bi bi-star-fill text-warning"), " Destacado");
   return insignia;
 }
@@ -215,18 +215,12 @@ function crearTarjeta(tablero, mostrarInsignia) {
 
 function mostrarTableros() {
   const destacados = tableros.filter((tablero) => tablero.destacado);
-  const hayDestacados = destacados.length > 0;
-
-  if (hayDestacados) {
-    listaDestacados.replaceChildren(...destacados.map((tablero) => crearTarjeta(tablero, true)));
-  } else {
-    listaDestacados.replaceChildren();
-  }
 
   listaTableros.replaceChildren(...tableros.map((tablero) => crearTarjeta(tablero, true)));
+  listaDestacados.replaceChildren(...destacados.map((tablero) => crearTarjeta(tablero, false)));
 
   mensajeVacio.classList.toggle("d-none", tableros.length > 0);
-  seccionDestacados.classList.toggle("d-none", !hayDestacados);
+  seccionDestacados.classList.toggle("d-none", destacados.length === 0);
 }
 
 // ---- Crear tablero ----

@@ -1,7 +1,7 @@
 // ================= VARIABLES =================
 const API_URL = "http://localhost:4000";
 const CLAVE_TOKEN = "planify_token";
-const PAGINA_INICIO = "index.html";
+const PAGINA_INICIO = "inicio.html";
 
 // ================= SELECTORES =================
 const formulario = document.querySelector("#formLogin");

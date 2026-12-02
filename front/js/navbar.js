@@ -3,7 +3,7 @@ const PAGINA_RESULTADOS = "resultados.html";
 const HTML_NAVBAR = `
   <nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top">
     <div class="container">
-      <a class="navbar-brand fw-bold text-primary" href="index.html">Planify</a>
+      <a class="navbar-brand fw-bold text-primary" href="inicio.html">Planify</a>
       <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -13,8 +13,8 @@ const HTML_NAVBAR = `
           <input id="inputBuscador" class="form-control rounded-pill px-3" type="search" required placeholder="Buscar en tableros, columnas y tareas" aria-label="Buscar">
         </form>
         <div class="d-flex align-items-center gap-2">
-          <button type="button" class="btn btn-light rounded-pill border border-1" data-theme-toggle aria-pressed="false">Modo noche</button>
-          <button id="botonCerrarSesion" type="button" class="btn btn-light rounded-pill border border-1">Cerrar sesión</button>
+          <button type="button" class="btn btn-light rounded-pill" data-theme-toggle aria-pressed="false">Modo noche</button>
+          <button id="botonCerrarSesion" type="button" class="btn btn-light rounded-pill">Cerrar sesión</button>
         </div>
       </div>
     </div>
