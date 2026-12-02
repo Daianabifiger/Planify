@@ -1,0 +1,156 @@
+:root {
+  --planify-primario: #5b4cf5;       /* Color principal de acción */
+  --planify-primario-hover: #4838e0; /* Hover del botón principal */
+  --planify-suave-bg: #f1f0fe;       /* Fondo suave para botón secundario */
+  --planify-suave-texto: #4838e0;    /* Texto del botón secundario */
+  --planify-borde: #e5e7eb;          /* Borde sutil para inputs/modales */
+  --planify-peligro: #dc3545;        /* Alerta de borrado */
+}
+
+/* Modales más limpios y consistentes */
+.modal-content {
+  border: 1px solid var(--planify-borde) !important;
+}
+
+.modal-title {
+  color: #1f2937;
+}
+
+/* Inputs con foco alineado a la marca */
+.form-control:focus,
+.form-check-input:focus {
+  border-color: var(--planify-primario);
+  box-shadow: 0 0 0 0.2rem rgba(91, 76, 245, 0.18);
+}
+
+.form-check-input:checked {
+  background-color: var(--planify-primario);
+  border-color: var(--planify-primario);
+}
+
+/* Botón principal Planify */
+.btn-planify {
+  background-color: var(--planify-primario);
+  border-color: var(--planify-primario);
+  color: #ffffff;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-planify:hover,
+.btn-planify:focus {
+  background-color: var(--planify-primario-hover);
+  border-color: var(--planify-primario-hover);
+  color: #ffffff;
+}
+
+/* Botón secundario suave */
+.btn-soft-planify {
+  background-color: var(--planify-suave-bg);
+  border-color: transparent;
+  color: var(--planify-suave-texto);
+  transition: background-color 0.2s ease;
+}
+
+.btn-soft-planify:hover,
+.btn-soft-planify:focus {
+  background-color: #e4e1fc;
+  color: var(--planify-primario-hover);
+}
+
+/*cambios inicio*/
+
+:root {
+  --planify-primario: #5b4cf5;
+  --planify-primario-hover: #4838e0;
+  --planify-suave: #f1f0fe;
+  --planify-texto: #1f2937;
+  --planify-fondo: #f7f8fc;
+}
+
+body {
+  background-color: var(--planify-fondo);
+  color: var(--planify-texto);
+}
+
+.navbar-brand,
+.text-primary {
+  color: var(--planify-primario) !important;
+}
+
+.btn-primary {
+  background-color: var(--planify-primario);
+  border-color: var(--planify-primario);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--planify-primario-hover);
+  border-color: var(--planify-primario-hover);
+}
+
+.btn-outline-primary {
+  color: var(--planify-primario);
+  border-color: var(--planify-primario);
+}
+
+.btn-outline-primary:hover,
+.btn-check:checked + .btn-outline-primary {
+  background-color: var(--planify-primario);
+  border-color: var(--planify-primario);
+  color: #ffffff;
+}
+
+.form-control:focus,
+.form-check-input:focus {
+  border-color: var(--planify-primario);
+  box-shadow: 0 0 0 0.2rem rgba(91, 76, 245, 0.18);
+}
+
+.form-check-input:checked {
+  background-color: var(--planify-primario);
+  border-color: var(--planify-primario);
+}
+
+/* modo noche */
+
+:root {
+  --planify-primario: #5b4cf5;
+  --planify-primario-hover: #4838e0;
+  --planify-suave: #f1f0fe;
+  --planify-texto: #1f2937;
+  --planify-fondo: #f7f8fc;
+  --planify-nav: #ffffff;
+}
+
+/* Variables cuando se activa el modo noche */
+[data-bs-theme="dark"] {
+  --planify-primario: #7c6ff7;
+  --planify-primario-hover: #6859f0;
+  --planify-suave: #25223d;
+  --planify-texto: #f3f4f6;
+  --planify-fondo: #12131a;
+  --planify-nav: #1b1d27;
+}
+
+body {
+  background-color: var(--planify-fondo);
+  color: var(--planify-texto);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.navbar {
+  background-color: var(--planify-nav) !important;
+  transition: background-color 0.25s ease;
+}
+
+/* Ajuste para botones claros en modo noche */
+[data-bs-theme="dark"] .btn-light {
+  background-color: #2a2d3d;
+  border-color: #363a4f;
+  color: #f3f4f6;
+}
+
+[data-bs-theme="dark"] .btn-light:hover {
+  background-color: #363a4f;
+  color: #ffffff;
+}
