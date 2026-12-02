@@ -17,7 +17,28 @@
         <!-- =========================================================
             NAVBAR SUPERIOR
             ========================================================= -->
-        <header id="navbar-container"></header>
+        <!-- Navbar versión Escritorio -->
+        <header class="d-none d-md-block bg-white border-bottom py-3 px-4">
+            <div class="container-fluid d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-4 flex-grow-1">
+                    <a href="#" class="text-planify fw-bold fs-4 text-decoration-none">Planify</a>
+                    <div class="flex-grow-1" style="max-width: 460px;">
+                        <input type="search" class="form-control rounded-pill" placeholder="Buscar en tableros, columnas y tareas" aria-label="Buscar en tableros, columnas y tareas" />
+                    </div>
+                </div>
+                <button type="button" class="btn btn-soft-planify rounded-pill px-4 fw-semibold">
+                    Cerrar sesión
+                </button>
+            </div>
+        </header>
+
+        <!-- Barra superior versión Móvil -->
+        <header class="d-flex d-md-none align-items-center gap-2 bg-white border-bottom p-3">
+            <a href="#" class="btn btn-soft-planify rounded-circle btn-circle-sm d-inline-flex align-items-center justify-content-center fw-bold text-decoration-none p-0" aria-label="Volver a inicio" >
+            &#8249;
+            </a>
+            <input type="search" class="form-control rounded-pill flex-grow-1" placeholder="Buscar" aria-label="Buscar"/>
+        </header>
 
         <!-- =========================================================
             CONTENEDOR PRINCIPAL DEL TABLERO
@@ -28,50 +49,31 @@
                 <!-- ENCABEZADO DEL EVENTO -->
                 <section class="tablero-heading d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3 mb-md-4">
                     <div class="d-flex align-items-center gap-3">
-                        <a
-                            href="inicio.html"
-                            class="btn btn-soft-planify rounded-pill px-3 py-2 fw-semibold d-none d-md-inline-flex align-items-center gap-2"
-                        >
-                        <!-- &larr; flecha hacia atras que dsp pasa a boton-->
+                        <a href="inicio.html" class="btn btn-soft-planify rounded-pill px-3 py-2 fw-semibold d-none d-md-inline-flex align-items-center gap-2">
+                        <!-- &larr; felcha hacia atras que vuelve al inicio-->
                             <span>&larr;</span> Volver a inicio
                         </a>
                         <h1 id="evento-titulo" class="fs-2 fw-bold m-0">Evento</h1>
                     </div>
 
-                    <button
-                        type="button"
-                        class="btn btn-planify rounded-pill px-4 py-2 fw-semibold d-none d-md-inline-block"
-                        id="btn-nueva-columna-desktop"
-                        >
+                    <button type="button" class="btn btn-planify rounded-pill px-4 py-2 fw-semibold d-none d-md-inline-block" id="btn-nueva-columna-desktop">
                         + Columna
                     </button>
                 </section>
 
                 <!-- PESTAÑAS DE COLUMNAS (Versión Móvil) -->
-                <nav
-                    id="columnas-tabs-mobile"
-                    class="d-flex d-md-none gap-2 overflow-x-auto pb-2 mb-3"
-                    aria-label="Selector de columnas en móvil"
-                >
+                <nav id="columnas-tabs-mobile" class="d-flex d-md-none gap-2 overflow-x-auto pb-2 mb-3" aria-label="Selector de columnas en móvil">
                     <!-- Se renderizan desde JS -->
                 </nav>
 
                 <!-- FILA DE COLUMNAS (Grilla de Bootstrap: una al lado de la otra en orden) -->
-                <section
-                    id="columnas-container"
-                    class="row flex-md-nowrap overflow-x-auto g-3 pb-2 align-items-start"
-                    aria-label="Columnas del tablero"
-                >
+                <section id="columnas-container" class="row flex-md-nowrap overflow-x-auto g-3 pb-2 align-items-start" aria-label="Columnas del tablero">
                     <!-- Columnas y tarjetas generadas desde js/tablero.js -->
                 </section>
 
                 <!-- ACCIONES DE COLUMNA EN MÓVIL -->
                 <section class="d-flex d-md-none flex-column gap-2 mt-3">
-                    <button
-                        type="button"
-                        class="btn btn-planify rounded-pill py-2 fw-semibold w-100"
-                        id="btn-crear-tarea-mobile"
-                        >
+                    <button type="button" class="btn btn-planify rounded-pill py-2 fw-semibold w-100" id="btn-crear-tarea-mobile">
                         + Crear tarea
                     </button>
                     <div class="d-flex gap-2">
@@ -93,13 +95,7 @@
         <!-- =========================================================
             MODAL: AGREGAR / RENOMBRAR COLUMNA
             ========================================================= -->
-        <div
-            class="modal fade"
-            id="modalFormColumna"
-            tabindex="-1"
-            aria-labelledby="modalFormColumnaLabel"
-            aria-hidden="true"
-        >
+        <div class="modal fade" id="modalFormColumna" tabindex="-1" aria-labelledby="modalFormColumnaLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content rounded-4 border-0 shadow p-2 p-md-3">
                     <div class="modal-header border-0 pb-1">
@@ -109,28 +105,15 @@
                         <div class="modal-body">
                             <input type="hidden" id="input-columna-id" />
                             <label for="input-columna-titulo" class="form-label fw-semibold">
-                            Título de la columna
+                                Título de la columna
                             </label>
-                            <input
-                            type="text"
-                            id="input-columna-titulo"
-                            class="form-control rounded-pill px-3 py-2"
-                            placeholder="Ej.: En revisión"
-                            required
-                            />
+                            <input type="text" id="input-columna-titulo" class="form-control rounded-pill px-3 py-2" placeholder="Ej.: En revisión" required />
                         </div>
                         <div class="modal-footer border-0 pt-0 d-flex flex-column flex-md-row justify-content-end gap-2">
-                            <button
-                            type="button"
-                            class="btn btn-soft-planify rounded-pill px-4 py-2 fw-semibold order-2 order-md-1 w-100 w-md-auto"
-                            data-bs-dismiss="modal"
-                            >
+                            <button type="button" class="btn btn-soft-planify rounded-pill px-4 py-2 fw-semibold order-2 order-md-1 w-100 w-md-auto" data-bs-dismiss="modal">
                             Cancelar
                             </button>
-                            <button
-                            type="submit"
-                            class="btn btn-planify rounded-pill px-4 py-2 fw-semibold order-1 order-md-2 w-100 w-md-auto"
-                            >
+                            <button type="submit" class="btn btn-planify rounded-pill px-4 py-2 fw-semibold order-1 order-md-2 w-100 w-md-auto" >
                             Guardar
                             </button>
                         </div>
@@ -142,13 +125,7 @@
         <!-- =========================================================
             MODAL: CONFIRMACIÓN ESPECIAL DE BORRADO DE COLUMNA
             ========================================================= -->
-        <div
-            class="modal fade"
-            id="modalEliminarColumna"
-            tabindex="-1"
-            aria-labelledby="modalEliminarColumnaTitulo"
-            aria-hidden="true"
-        >
+        <div class="modal fade" id="modalEliminarColumna" tabindex="-1" aria-labelledby="modalEliminarColumnaTitulo" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content rounded-4 border-0 shadow p-2 p-md-3">
                     <div class="modal-body">
@@ -161,30 +138,18 @@
 
                         <!-- Checkbox obligatorio cuando la columna tiene tareas -->
                         <div id="contenedor-check-tareas" class="form-check d-flex align-items-center gap-2 mb-4">
-                            <input
-                            class="form-check-input m-0"
-                            type="checkbox"
-                            id="check-confirmo-borrar-tareas"
-                            />
+                            <input class="form-check-input m-0" type="checkbox" id="check-confirmo-borrar-tareas"/>
                             <label class="form-check-label text-dark" for="check-confirmo-borrar-tareas">
-                            Entiendo que se borrarán las tareas
+                                Entiendo que se borrarán las tareas
                             </label>
                         </div>
 
                         <div class="d-flex flex-column flex-md-row justify-content-end gap-2">
-                            <button
-                            type="button"
-                            class="btn btn-soft-planify rounded-pill px-4 py-2 fw-semibold order-2 order-md-1"
-                            data-bs-dismiss="modal"
-                            >
-                            Cancelar
+                            <button type="button" class="btn btn-soft-planify rounded-pill px-4 py-2 fw-semibold order-2 order-md-1" data-bs-dismiss="modal" >
+                                Cancelar
                             </button>
-                            <button
-                            type="button"
-                            id="btn-confirmar-eliminar-columna"
-                            class="btn btn-danger rounded-pill px-4 py-2 fw-semibold order-1 order-md-2"
-                            >
-                            Eliminar columna y tareas
+                            <button type="button" id="btn-confirmar-eliminar-columna" class="btn btn-danger rounded-pill px-4 py-2 fw-semibold order-1 order-md-2" >
+                                Eliminar columna y tareas
                             </button>
                         </div>
                     </div>
