@@ -1,4 +1,5 @@
 let columnaIdPendienteEliminar = null;
+let tareaIdPendienteEliminar = null;
 const IMAGENES_TABLERO = {
     casamiento: "img/casamiento.jpg",
     cumpleanos: "img/cumpleanos.jpg",
@@ -6,7 +7,7 @@ const IMAGENES_TABLERO = {
 };
 const CAPA_FONDO_TABLERO = "linear-gradient(var(--planify-board-overlay), var(--planify-board-overlay))";
 const CATEGORIAS_TAREA = ["Catering", "Locaciones", "Invitados", "Proveedores"];
-const PRIORIDADES_TAREA = ["alta", "baja"];
+const PRIORIDADES_TAREA = ["alta", "media", "baja"];
 
 const params = new URLSearchParams(window.location.search); // lee el id del tablero por URL
 
@@ -53,6 +54,13 @@ const inputTareaDescripcion = document.getElementById("input-tarea-descripcion")
 const errorFormTarea = document.getElementById("error-form-tarea");
 const btnGuardarTarea = document.getElementById("btn-guardar-tarea");
 
+// Elementos del Modal Confirmar Eliminación de Tarea
+const modalEliminarTareaEl = document.getElementById("modalEliminarTarea");
+const modalEliminarTareaInstance = new bootstrap.Modal(modalEliminarTareaEl);
+const modalEliminarTareaTitulo = document.getElementById("modalEliminarTareaTitulo");
+const errorEliminarTarea = document.getElementById("error-eliminar-tarea");
+const btnConfirmarEliminarTarea = document.getElementById("btn-confirmar-eliminar-tarea");
+
 // Elementos del Modal Confirmar Eliminación de Columna
 const modalEliminarColumnaEl = document.getElementById("modalEliminarColumna");
 const modalEliminarColumnaInstance = new bootstrap.Modal(modalEliminarColumnaEl);
@@ -93,6 +101,7 @@ checkConfirmoBorrarTareas.addEventListener("change", (e) => {
 });
 
 btnConfirmarEliminarColumna.addEventListener("click", confirmarEliminarColumna);
+btnConfirmarEliminarTarea.addEventListener("click", confirmarEliminarTarea);
 
 columnasContainer.addEventListener("click", (e) => {
     const btnCrearTarea = e.target.closest(".btn-crear-tarea-col");
@@ -104,6 +113,12 @@ columnasContainer.addEventListener("click", (e) => {
     const btnEditarTarea = e.target.closest(".btn-editar-tarea");
     if (btnEditarTarea) {
         abrirModalEditarTarea(btnEditarTarea.dataset.tareaId);
+        return;
+    }
+
+    const btnEliminarTarea = e.target.closest(".btn-eliminar-tarea");
+    if (btnEliminarTarea) {
+        solicitarEliminarTarea(btnEliminarTarea.dataset.tareaId);
         return;
     }
 
@@ -754,6 +769,50 @@ async function guardarTarea(evento) {
         mostrarErrorFormTarea(error.message || "No se pudo guardar la tarea.");
     } finally {
         btnGuardarTarea.disabled = false;
+    }
+}
+
+/*Muestra el modal de confirmación para eliminar una tarea*/
+function solicitarEliminarTarea(tareaId) {
+    const encontrada = buscarTareaPorId(tareaId);
+    if (!encontrada) return;
+
+    tareaIdPendienteEliminar = encontrada.tarea._id;
+    errorEliminarTarea.textContent = "";
+    errorEliminarTarea.classList.add("d-none");
+    modalEliminarTareaTitulo.textContent = `¿Eliminar la tarea «${encontrada.tarea.titulo}»?`;
+    modalEliminarTareaInstance.show();
+}
+
+/*Elimina la tarea seleccionada tras confirmar en el modal (DELETE /api/tareas/:id)*/
+async function confirmarEliminarTarea() {
+    if (tareaIdPendienteEliminar === null) return;
+
+    const idAEliminar = tareaIdPendienteEliminar;
+    btnConfirmarEliminarTarea.disabled = true;
+    errorEliminarTarea.textContent = "";
+    errorEliminarTarea.classList.add("d-none");
+
+    try {
+        await pedirApi(`/tareas/${idAEliminar}`, {
+            method: "DELETE"
+        });
+
+        for (const col of estadoTablero.columnas) {
+            if (Array.isArray(col.tareas)) {
+                col.tareas = col.tareas.filter((t) => t._id !== idAEliminar);
+            }
+        }
+
+        tareaIdPendienteEliminar = null;
+        modalEliminarTareaInstance.hide();
+        renderizarTablero();
+    } catch (error) {
+        console.error("Error al eliminar la tarea en el servidor:", error);
+        errorEliminarTarea.textContent = error.message || "No se pudo eliminar la tarea.";
+        errorEliminarTarea.classList.remove("d-none");
+    } finally {
+        btnConfirmarEliminarTarea.disabled = false;
     }
 }
 
