@@ -5,6 +5,8 @@ const IMAGENES_TABLERO = {
     egreso: "img/egreso.jpg"
 };
 const CAPA_FONDO_TABLERO = "linear-gradient(var(--planify-board-overlay), var(--planify-board-overlay))";
+const CATEGORIAS_TAREA = ["Catering", "Locaciones", "Invitados", "Proveedores"];
+const PRIORIDADES_TAREA = ["alta", "baja"];
 
 const params = new URLSearchParams(window.location.search); // lee el id del tablero por URL
 
@@ -22,6 +24,7 @@ const columnasTabsMobile = document.getElementById("columnas-tabs-mobile");
 const columnasContainer = document.getElementById("columnas-container");
 
 // Botones de acciones de columna (Escritorio y Móvil)
+const btnCrearTareaMobile = document.getElementById("btn-crear-tarea-mobile");
 const btnNuevaColumnaDesktop = document.getElementById("btn-nueva-columna-desktop");
 const btnNuevaColumnaMobile = document.getElementById("btn-nueva-columna-mobile");
 const btnRenombrarColumnaMobile = document.getElementById("btn-renombrar-columna-mobile");
@@ -34,6 +37,21 @@ const modalFormColumnaLabel = document.getElementById("modalFormColumnaLabel");
 const formColumna = document.getElementById("form-columna");
 const inputColumnaId = document.getElementById("input-columna-id");
 const inputColumnaTitulo = document.getElementById("input-columna-titulo");
+
+// Elementos del Modal Crear / Editar Tarea
+const modalFormTareaEl = document.getElementById("modalFormTarea");
+const modalFormTareaInstance = new bootstrap.Modal(modalFormTareaEl);
+const modalFormTareaLabel = document.getElementById("modalFormTareaLabel");
+const formTarea = document.getElementById("form-tarea");
+const inputTareaId = document.getElementById("input-tarea-id");
+const inputTareaColumnaId = document.getElementById("input-tarea-columna-id");
+const inputTareaTitulo = document.getElementById("input-tarea-titulo");
+const inputTareaCategoria = document.getElementById("input-tarea-categoria");
+const inputTareaFecha = document.getElementById("input-tarea-fecha");
+const inputTareaPrioridad = document.getElementById("input-tarea-prioridad");
+const inputTareaDescripcion = document.getElementById("input-tarea-descripcion");
+const errorFormTarea = document.getElementById("error-form-tarea");
+const btnGuardarTarea = document.getElementById("btn-guardar-tarea");
 
 // Elementos del Modal Confirmar Eliminación de Columna
 const modalEliminarColumnaEl = document.getElementById("modalEliminarColumna");
@@ -49,6 +67,12 @@ cargarTablero(estadoTablero._id);
 btnNuevaColumnaDesktop.addEventListener("click", abrirModalNuevaColumna);
 btnNuevaColumnaMobile.addEventListener("click", abrirModalNuevaColumna);
 
+btnCrearTareaMobile.addEventListener("click", () => {
+    if (estadoTablero.columnaActivaMobileId) {
+        abrirModalNuevaTarea(estadoTablero.columnaActivaMobileId);
+    }
+});
+
 btnRenombrarColumnaMobile.addEventListener("click", () => {
     if (estadoTablero.columnaActivaMobileId) {
         abrirModalRenombrarColumna(estadoTablero.columnaActivaMobileId);
@@ -62,6 +86,7 @@ btnEliminarColumnaMobile.addEventListener("click", () => {
 });
 
 formColumna.addEventListener("submit", guardarColumna);
+formTarea.addEventListener("submit", guardarTarea);
 
 checkConfirmoBorrarTareas.addEventListener("change", (e) => {
     btnConfirmarEliminarColumna.disabled = !e.target.checked;
@@ -70,6 +95,18 @@ checkConfirmoBorrarTareas.addEventListener("change", (e) => {
 btnConfirmarEliminarColumna.addEventListener("click", confirmarEliminarColumna);
 
 columnasContainer.addEventListener("click", (e) => {
+    const btnCrearTarea = e.target.closest(".btn-crear-tarea-col");
+    if (btnCrearTarea) {
+        abrirModalNuevaTarea(btnCrearTarea.dataset.columnaId);
+        return;
+    }
+
+    const btnEditarTarea = e.target.closest(".btn-editar-tarea");
+    if (btnEditarTarea) {
+        abrirModalEditarTarea(btnEditarTarea.dataset.tareaId);
+        return;
+    }
+
     const btnMover = e.target.closest(".btn-mover-tarea");
     if (btnMover) {
         moverTarea(btnMover.dataset.tareaId, btnMover.dataset.direccion);
@@ -537,6 +574,186 @@ async function confirmarEliminarColumna() {
         renderizarTablero();
     } catch (error) {
         console.error("Error al eliminar la columna en el servidor:", error);
+    }
+}
+
+/*Busca una tarea por ID dentro de todas las columnas del tablero*/
+function buscarTareaPorId(tareaId) {
+    for (const columna of estadoTablero.columnas) {
+        const tarea = (columna.tareas || []).find((t) => t._id === tareaId);
+        if (tarea) {
+            return { tarea, columna };
+        }
+    }
+    return null;
+}
+
+/*Convierte una fecha ISO a formato YYYY-MM-DD en zona horaria local para <input type="date">*/
+function formatearFechaParaInput(fechaISO) {
+    if (!fechaISO) return "";
+    const fecha = new Date(fechaISO);
+    if (Number.isNaN(fecha.getTime())) return "";
+    const anio = fecha.getFullYear();
+    const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+    const dia = String(fecha.getDate()).padStart(2, "0");
+    return `${anio}-${mes}-${dia}`;
+}
+
+/*Convierte un valor YYYY-MM-DD a ISO usando mediodía local para evitar desfases de día por huso horario*/
+function convertirInputFechaAISO(valorFecha) {
+    if (!valorFecha) return null;
+    const [anio, mes, dia] = valorFecha.split("-").map(Number);
+    if (!anio || !mes || !dia) return null;
+    return new Date(anio, mes - 1, dia, 12, 0, 0).toISOString();
+}
+
+function mostrarErrorFormTarea(mensaje) {
+    errorFormTarea.textContent = mensaje;
+    errorFormTarea.classList.remove("d-none");
+}
+
+function ocultarErrorFormTarea() {
+    errorFormTarea.textContent = "";
+    errorFormTarea.classList.add("d-none");
+}
+
+/*Abre el modal vacío para crear una nueva tarea en la columna indicada*/
+function abrirModalNuevaTarea(columnaId) {
+    const columna = estadoTablero.columnas.find((c) => c._id === columnaId);
+    if (!columna) return;
+
+    ocultarErrorFormTarea();
+    modalFormTareaLabel.textContent = "Nueva tarea";
+    btnGuardarTarea.textContent = "Crear tarea";
+    inputTareaId.value = "";
+    inputTareaColumnaId.value = columna._id;
+    inputTareaTitulo.value = "";
+    inputTareaCategoria.value = "";
+    inputTareaFecha.value = "";
+    inputTareaPrioridad.value = "";
+    inputTareaDescripcion.value = "";
+    modalFormTareaInstance.show();
+}
+
+/*Abre el modal precargado con los datos de una tarea existente para editarla*/
+function abrirModalEditarTarea(tareaId) {
+    const encontrada = buscarTareaPorId(tareaId);
+    if (!encontrada) return;
+
+    const { tarea, columna } = encontrada;
+    ocultarErrorFormTarea();
+    modalFormTareaLabel.textContent = "Editar tarea";
+    btnGuardarTarea.textContent = "Guardar cambios";
+    inputTareaId.value = tarea._id;
+    inputTareaColumnaId.value = columna._id;
+    inputTareaTitulo.value = tarea.titulo || "";
+
+    const categoriaEncontrada = CATEGORIAS_TAREA.find(
+        (cat) => cat.toLowerCase() === (tarea.etiqueta || "").trim().toLowerCase()
+    );
+    inputTareaCategoria.value = categoriaEncontrada || "";
+
+    inputTareaFecha.value = formatearFechaParaInput(tarea.fechaLimite);
+
+    const prioridadNormalizada = (tarea.prioridad || "").trim().toLowerCase();
+    inputTareaPrioridad.value = PRIORIDADES_TAREA.includes(prioridadNormalizada)
+        ? prioridadNormalizada
+        : "";
+
+    inputTareaDescripcion.value = typeof tarea.descripcion === "string" ? tarea.descripcion : "";
+    modalFormTareaInstance.show();
+}
+
+/*Crea una nueva tarea (POST /api/tareas) o actualiza una existente (PUT /api/tareas/:id)*/
+async function guardarTarea(evento) {
+    evento.preventDefault();
+    ocultarErrorFormTarea();
+
+    const tareaId = inputTareaId.value.trim();
+    const columnaId = inputTareaColumnaId.value.trim();
+    const titulo = inputTareaTitulo.value.trim();
+    const categoria = inputTareaCategoria.value;
+    const fecha = inputTareaFecha.value;
+    const prioridad = inputTareaPrioridad.value;
+    const descripcion = inputTareaDescripcion.value.trim();
+
+    if (!titulo) {
+        mostrarErrorFormTarea("El nombre de la tarea es obligatorio.");
+        return;
+    }
+    if (!CATEGORIAS_TAREA.includes(categoria)) {
+        mostrarErrorFormTarea("Seleccioná una categoría válida.");
+        return;
+    }
+    if (!fecha) {
+        mostrarErrorFormTarea("La fecha de vencimiento es obligatoria.");
+        return;
+    }
+    if (!PRIORIDADES_TAREA.includes(prioridad)) {
+        mostrarErrorFormTarea("Seleccioná una prioridad válida.");
+        return;
+    }
+
+    const fechaLimite = convertirInputFechaAISO(fecha);
+    if (!fechaLimite) {
+        mostrarErrorFormTarea("La fecha de vencimiento no es válida.");
+        return;
+    }
+
+    btnGuardarTarea.disabled = true;
+
+    try {
+        if (tareaId) {
+            const tareaActualizada = await pedirApi(`/tareas/${tareaId}`, {
+                method: "PUT",
+                body: JSON.stringify({
+                    titulo,
+                    etiqueta: categoria,
+                    fechaLimite,
+                    prioridad,
+                    descripcion
+                })
+            });
+
+            for (const col of estadoTablero.columnas) {
+                const idx = (col.tareas || []).findIndex((t) => t._id === tareaId);
+                if (idx !== -1) {
+                    col.tareas[idx] = tareaActualizada;
+                    break;
+                }
+            }
+        } else {
+            if (!columnaId) {
+                mostrarErrorFormTarea("No se encontró la columna destino.");
+                return;
+            }
+
+            const nuevaTarea = await pedirApi("/tareas", {
+                method: "POST",
+                body: JSON.stringify({
+                    columna: columnaId,
+                    titulo,
+                    etiqueta: categoria,
+                    fechaLimite,
+                    prioridad,
+                    descripcion
+                })
+            });
+
+            const columna = estadoTablero.columnas.find((c) => c._id === columnaId);
+            if (columna) {
+                if (!Array.isArray(columna.tareas)) columna.tareas = [];
+                columna.tareas.push(nuevaTarea);
+            }
+        }
+
+        modalFormTareaInstance.hide();
+        renderizarTablero();
+    } catch (error) {
+        console.error("Error al guardar la tarea en el servidor:", error);
+        mostrarErrorFormTarea(error.message || "No se pudo guardar la tarea.");
+    } finally {
+        btnGuardarTarea.disabled = false;
     }
 }
 
