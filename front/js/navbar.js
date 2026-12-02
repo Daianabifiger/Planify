@@ -12,7 +12,10 @@ const HTML_NAVBAR = `
         <form id="formBuscador" class="d-flex flex-grow-1 my-3 my-lg-0 mx-lg-4" role="search">
           <input id="inputBuscador" class="form-control rounded-pill px-3" type="search" required placeholder="Buscar en tableros, columnas y tareas" aria-label="Buscar">
         </form>
-        <button id="botonCerrarSesion" type="button" class="btn btn-light rounded-pill">Cerrar sesión</button>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-light rounded-pill" data-theme-toggle aria-pressed="false">Modo noche</button>
+          <button id="botonCerrarSesion" type="button" class="btn btn-light rounded-pill">Cerrar sesión</button>
+        </div>
       </div>
     </div>
   </nav>
@@ -22,6 +25,7 @@ const HTML_NAVBAR = `
 const contenedorNavbar = document.querySelector("#navbar-container");
 if (contenedorNavbar && !contenedorNavbar.querySelector("nav")) {
   contenedorNavbar.innerHTML = HTML_NAVBAR;
+  if (typeof sincronizarTema === "function") sincronizarTema();
 }
 
 const formBuscador = document.querySelector("#formBuscador");
