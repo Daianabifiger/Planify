@@ -76,7 +76,7 @@ exports.actualizarTablero = async (req, res) => {
         if (destacado !== undefined) cambios.destacado = Boolean(destacado);
 
         const tablero = await Tablero.findByIdAndUpdate(id, cambios, {
-            new: true,
+            returnDocument: 'after',
             runValidators: true,
         });
         if (!tablero) return res.status(404).json({ mensaje: 'Tablero no encontrado' });
