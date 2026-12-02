@@ -62,7 +62,7 @@ exports.actualizarTarea = async (req, res) => {
     if (fechaLimite !== undefined) cambios.fechaLimite = fechaLimite;
     if (orden !== undefined) cambios.orden = orden;
 
-    const tarea = await Tarea.findByIdAndUpdate(id, cambios, { new: true, runValidators: true });
+    const tarea = await Tarea.findByIdAndUpdate(id, cambios, { returnDocument: 'after', runValidators: true });
     if (!tarea) return res.status(404).json({ mensaje: 'Tarea no encontrada' });
     res.json(tarea);
   } catch (error) {
@@ -105,7 +105,7 @@ exports.moverTarea = async (req, res) => {
     const tarea = await Tarea.findByIdAndUpdate(
       id,
       { columna, orden: nuevoOrden },
-      { new: true }
+      { returnDocument: 'after', },
     );
     if (!tarea) return res.status(404).json({ mensaje: 'Tarea no encontrada' });
     res.json(tarea);

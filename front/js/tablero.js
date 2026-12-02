@@ -97,7 +97,7 @@ async function cargarTablero(tableroId) {
         if (!idACargar) {
             const tableros = await pedirApi("/tableros");
             if (!Array.isArray(tableros) || tableros.length === 0) {
-                window.location.href = "inicio.html";
+                window.location.href = "index.html";
                 return;
             }
             idACargar = tableros[0]._id;
@@ -261,13 +261,12 @@ function renderizarColumnas() {
 
 /*Construye el HTML de cada tarjeta de tarea*/
 function crearTarjetaHTML(tarea, indiceColumna, totalColumnas) {
-    const clasesRubro = "badge-planify";
     const descripcion = typeof tarea.descripcion === "string" ? tarea.descripcion.trim() : "";
     const esPrimeraColumna = indiceColumna === 0;
     const esUltimaColumna = indiceColumna === totalColumnas - 1;
 
-    const descripcionHTML = descripcion
-        ? `<p class="task-description text-secondary small mb-0">${escaparHTML(descripcion)}</p>`
+    const iconoDescripcionHTML = descripcion
+        ? `<i class="bi bi-text-left text-secondary fs-6" title="Esta tarea tiene descripción" aria-label="Esta tarea tiene descripción"></i>`
         : "";
 
     const indicadorFechaHTML = renderizarIndicadorFechaPersona5(tarea);
@@ -298,8 +297,8 @@ function crearTarjetaHTML(tarea, indiceColumna, totalColumnas) {
         : `<span></span>`;
 
     return `
-    <div class="card border-0 rounded-4 shadow-sm p-3 d-flex flex-column gap-2" data-tarea-id="${tarea._id}">
-        <span class="badge rounded-pill align-self-start px-3 py-2 ${clasesRubro}">
+    <div class="card border rounded-4 shadow-sm p-3 d-flex flex-column gap-2" role="button" data-tarea-id="${tarea._id}">
+        <span class="badge rounded-pill align-self-start px-3 py-2 badge-prioridad-otra">
             ${escaparHTML(tarea.etiqueta)}
         </span>
 
@@ -308,9 +307,8 @@ function crearTarjetaHTML(tarea, indiceColumna, totalColumnas) {
         <div class="d-flex align-items-center gap-2 flex-wrap">
             ${indicadorFechaHTML}
             ${indicadorPrioridadHTML}
+            ${iconoDescripcionHTML}
         </div>
-
-        ${descripcionHTML}
 
         <div class="d-flex align-items-center gap-2 mt-1">
             <button
@@ -322,7 +320,7 @@ function crearTarjetaHTML(tarea, indiceColumna, totalColumnas) {
             </button>
             <button
                 type="button"
-                class="btn bg-danger-subtle text-danger-emphasis rounded-pill px-3 py-1 fw-semibold btn-sm border-0 btn-eliminar-tarea"
+                class="btn btn-danger rounded-pill px-3 py-1 fw-semibold btn-sm btn-eliminar-tarea"
                 data-tarea-id="${tarea._id}"
             >
                 Eliminar

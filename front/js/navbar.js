@@ -1,9 +1,9 @@
 // ================= VARIABLES =================
 const PAGINA_RESULTADOS = "resultados.html";
 const HTML_NAVBAR = `
-  <nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top">
+  <nav class="navbar navbar-expand-lg bg-white shadow-sm fixed-top">
     <div class="container">
-      <a class="navbar-brand fw-bold text-primary" href="inicio.html">Planify</a>
+      <a class="navbar-brand fw-bold text-primary" href="index.html">Planify</a>
       <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -61,7 +61,26 @@ function mostrarTextoBuscado() {
   if (texto) inputBuscador.value = texto;
 }
 
+function actualizarBotonesNavbar() {
+  const esOscuro = document.documentElement.getAttribute("data-bs-theme") === "dark";
+  const botones = contenedorNavbar?.querySelectorAll("button[data-theme-toggle], #botonCerrarSesion") || [];
+
+  botones.forEach((boton) => {
+    boton.classList.toggle("btn-light", !esOscuro);
+    boton.classList.toggle("btn-outline-light", esOscuro);
+  });
+}
+
 // ================= EVENTOS =================
+if (contenedorNavbar) {
+  actualizarBotonesNavbar();
+  contenedorNavbar.addEventListener("click", (evento) => {
+    if (evento.target.closest("[data-theme-toggle]")) {
+      setTimeout(actualizarBotonesNavbar, 0);
+    }
+  });
+}
+
 if (formBuscador) formBuscador.addEventListener("submit", buscar);
 if (botonCerrarSesion) botonCerrarSesion.addEventListener("click", cerrarSesion);
 if (inputBuscador) mostrarTextoBuscado();
