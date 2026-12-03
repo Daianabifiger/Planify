@@ -179,8 +179,8 @@ function crearMenuTarjeta(tablero) {
 }
 
 function crearInsignia() {
-  const insignia = crearElemento("span", "badge rounded-pill text-bg-light");
-  insignia.append(crearElemento("i", "bi bi-star-fill text-warning"), " Destacado");
+  const insignia = crearElemento("span", "badge rounded-pill badge-planify px-2 py-1");
+  insignia.append(crearElemento("i", "bi bi-star-fill text-warning me-1"), "Destacado");
   return insignia;
 }
 
@@ -217,7 +217,7 @@ function mostrarTableros() {
   const destacados = tableros.filter((tablero) => tablero.destacado);
 
   listaTableros.replaceChildren(...tableros.map((tablero) => crearTarjeta(tablero, true)));
-  listaDestacados.replaceChildren(...destacados.map((tablero) => crearTarjeta(tablero, false)));
+  listaDestacados.replaceChildren(...destacados.map((tablero) => crearTarjeta(tablero, true)));
 
   mensajeVacio.classList.toggle("d-none", tableros.length > 0);
   seccionDestacados.classList.toggle("d-none", destacados.length === 0);

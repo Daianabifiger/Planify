@@ -57,6 +57,7 @@
 body {
   background-color: var(--planify-body-bg);
   color: var(--planify-text);
+  padding-top: 4.5rem;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
