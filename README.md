@@ -35,9 +35,9 @@ npm install
 Crea un archivo `back/.env` con la configuración de MongoDB y una clave secreta para los tokens:
 
 ```env
+PORT=4000
 MONGO_URI=tu_uri_de_mongodb
 JWT_SECRET=reemplaza_esto_por_una_clave_secreta
-PORT=4000
 ```
 
 Inicia el servidor desde `back`:
@@ -78,7 +78,7 @@ back/
   server.js     Inicio del servidor
 front/
   css/          Estilos
-  img/          Imágenes para los eventos
+  img/          Imágenes
   js/           Lógica del frontend
   *.html        Pantallas de la aplicación
 ```
