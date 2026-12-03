@@ -167,7 +167,7 @@ async function cargarTablero(tableroId) {
         if (!idACargar) {
             const tableros = await pedirApi("/tableros");
             if (!Array.isArray(tableros) || tableros.length === 0) {
-                window.location.href = "inicio.html";
+                window.location.href = "index.html";
                 return;
             }
             idACargar = tableros[0]._id;
@@ -340,7 +340,7 @@ function crearTarjetaHTML(tarea, indiceColumna, totalColumnas) {
         ? `<i class="bi bi-text-left text-secondary fs-6" title="Tiene descripción" aria-label="Tiene descripción"></i>`
         : "";
 
-    const indicadorFechaHTML = renderizarIndicadorFechaPersona5(tarea);
+    const indicadorFechaHTML = renderizarIndicadorFecha(tarea);
     const indicadorPrioridadHTML = renderizarIndicadorPrioridad(tarea.prioridad);
 
     // Flecha izquierda (<): oculta en la primera columna
@@ -419,7 +419,7 @@ function renderizarIndicadorPrioridad(prioridad) {
 }
 
 /*Punto de integración del componente de indicador de fecha (armado por la Persona 5)*/
-function renderizarIndicadorFechaPersona5(tarea) {
+function renderizarIndicadorFecha(tarea) {
     if (typeof window.crearIndicadorFecha === "function") {
         return window.crearIndicadorFecha(tarea.fechaLimite);
     }
