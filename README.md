@@ -65,8 +65,6 @@ Luego puedes iniciar sesión con:
 - **Email:** `admin@planify.com`
 - **Contraseña:** `admin1234`
 
-> **Importante:** el script de datos de demostración elimina primero los datos existentes de usuarios, tableros, columnas y tareas. Úsalo solo en desarrollo o demostración; no lo ejecutes sobre una base de datos con información que quieras conservar.
-
 ## Estructura del proyecto
 
 ```text
