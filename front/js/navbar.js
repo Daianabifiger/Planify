@@ -1,7 +1,7 @@
 // ================= VARIABLES =================
 const PAGINA_RESULTADOS = "resultados.html";
 const HTML_NAVBAR = `
-  <nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top">
+  <nav class="navbar navbar-expand-md bg-white shadow-sm fixed-top">
     <div class="container">
       <a class="navbar-brand fw-bold text-primary" href="inicio.html">Planify</a>
       <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
