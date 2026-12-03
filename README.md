@@ -32,12 +32,7 @@ cd back
 npm install
 ```
 
-Crea un archivo `back/.env` con la configuración de MongoDB y una clave secreta para los tokens:
-
-```env
-PORT=4000
-MONGO_URI=tu_uri_de_mongodb
-JWT_SECRET=reemplaza_esto_por_una_clave_secreta
+Edita el nombre del archivo .env.example por .env
 ```
 
 Inicia el servidor desde `back`:
