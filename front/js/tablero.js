@@ -70,6 +70,15 @@ const contenedorCheckTareas = document.getElementById("contenedor-check-tareas")
 const checkConfirmoBorrarTareas = document.getElementById("check-confirmo-borrar-tareas");
 const btnConfirmarEliminarColumna = document.getElementById("btn-confirmar-eliminar-columna");
 
+// Elementos del Modal Detalle de Tarea (Solo lectura)
+const modalDetalleTareaEl = document.getElementById("modalDetalleTarea");
+const detalleTareaTitulo = document.getElementById("detalle-tarea-titulo");
+const detalleTareaDescripcion = document.getElementById("detalle-tarea-descripcion");
+const detalleTareaFecha = document.getElementById("detalle-tarea-fecha");
+const detalleTareaPrioridad = document.getElementById("detalle-tarea-prioridad");
+const detalleTareaEtiqueta = document.getElementById("detalle-tarea-etiqueta");
+const detalleTareaEstado = document.getElementById("detalle-tarea-estado");
+
 cargarTablero(estadoTablero._id);
 
 btnNuevaColumnaDesktop.addEventListener("click", abrirModalNuevaColumna);
@@ -138,6 +147,15 @@ columnasContainer.addEventListener("click", (e) => {
     if (btnEliminar) {
         solicitarEliminarColumna(btnEliminar.dataset.columnaId);
         return;
+    }
+
+    if (e.target.closest("button, a")) {
+        return;
+    }
+
+    const tarjetaTarea = e.target.closest("[data-tarea-id]");
+    if (tarjetaTarea) {
+        abrirModalDetalleTarea(tarjetaTarea.dataset.tareaId);
     }
 });
 
@@ -319,7 +337,7 @@ function crearTarjetaHTML(tarea, indiceColumna, totalColumnas) {
     const esUltimaColumna = indiceColumna === totalColumnas - 1;
 
     const descripcionHTML = descripcion
-        ? `<p class="task-description text-secondary small mb-0">${escaparHTML(descripcion)}</p>`
+        ? `<i class="bi bi-text-left text-secondary fs-6" title="Tiene descripción" aria-label="Tiene descripción"></i>`
         : "";
 
     const indicadorFechaHTML = renderizarIndicadorFechaPersona5(tarea);
@@ -350,7 +368,7 @@ function crearTarjetaHTML(tarea, indiceColumna, totalColumnas) {
         : `<span></span>`;
 
     return `
-    <div class="card border-0 rounded-4 shadow-sm p-3 d-flex flex-column gap-2" data-tarea-id="${tarea._id}">
+    <div class="card border-0 rounded-4 shadow-sm p-3 d-flex flex-column gap-2" role="button" data-tarea-id="${tarea._id}">
         <span class="badge rounded-pill align-self-start px-3 py-2 ${clasesRubro}">
             ${escaparHTML(tarea.etiqueta)}
         </span>
@@ -360,9 +378,8 @@ function crearTarjetaHTML(tarea, indiceColumna, totalColumnas) {
         <div class="d-flex align-items-center gap-2 flex-wrap">
             ${indicadorFechaHTML}
             ${indicadorPrioridadHTML}
+            ${descripcionHTML}
         </div>
-
-        ${descripcionHTML}
 
         <div class="d-flex align-items-center gap-2 mt-1">
             <button
@@ -601,6 +618,52 @@ function buscarTareaPorId(tareaId) {
         }
     }
     return null;
+}
+
+/*Abre el modal de detalle de solo lectura con los datos de la tarea seleccionada*/
+function abrirModalDetalleTarea(tareaId) {
+    if (!modalDetalleTareaEl) return;
+
+    const encontrada = buscarTareaPorId(tareaId);
+    if (!encontrada) return;
+
+    const { tarea, columna } = encontrada;
+
+    if (detalleTareaTitulo) {
+        detalleTareaTitulo.textContent = tarea.titulo || "Sin título";
+    }
+
+    const descripcion = typeof tarea.descripcion === "string" ? tarea.descripcion.trim() : "";
+    if (detalleTareaDescripcion) {
+        detalleTareaDescripcion.textContent = descripcion || "Sin descripción.";
+    }
+
+    if (detalleTareaFecha) {
+        if (tarea.fechaLimite) {
+            const fecha = new Date(tarea.fechaLimite);
+            detalleTareaFecha.textContent = Number.isNaN(fecha.getTime())
+                ? "Sin fecha límite"
+                : fecha.toLocaleDateString("es-AR");
+        } else {
+            detalleTareaFecha.textContent = "Sin fecha límite";
+        }
+    }
+
+    if (detalleTareaPrioridad) {
+        detalleTareaPrioridad.innerHTML = tarea.prioridad
+            ? renderizarIndicadorPrioridad(tarea.prioridad)
+            : "Sin prioridad";
+    }
+
+    if (detalleTareaEtiqueta) {
+        detalleTareaEtiqueta.textContent = tarea.etiqueta || "Sin etiqueta";
+    }
+
+    if (detalleTareaEstado) {
+        detalleTareaEstado.textContent = columna?.nombre || "Sin estado";
+    }
+
+    bootstrap.Modal.getOrCreateInstance(modalDetalleTareaEl).show();
 }
 
 /*Convierte una fecha ISO a formato YYYY-MM-DD en zona horaria local para <input type="date">*/

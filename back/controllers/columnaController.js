@@ -85,7 +85,7 @@ exports.actualizarColumna = async (req, res) => {
     if (orden !== undefined) cambios.orden = orden;
 
     const columna = await Columna.findByIdAndUpdate(id, cambios, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     });
     if (!columna) return res.status(404).json({ mensaje: 'Columna no encontrada' });
