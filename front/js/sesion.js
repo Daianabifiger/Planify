@@ -8,11 +8,14 @@ function haySesion() {
 }
 
 function irALogin() {
-  window.location.href = PAGINA_LOGIN;
+  window.location.replace(PAGINA_LOGIN);
 }
 
 function cerrarSesion() {
   localStorage.removeItem(CLAVE_TOKEN);
+  localStorage.removeItem("token");
+  sessionStorage.removeItem(CLAVE_TOKEN);
+  sessionStorage.removeItem("token");
   irALogin();
 }
 
@@ -22,3 +25,13 @@ function protegerPagina() {
 
 // ================= EVENTOS =================
 protegerPagina();
+
+window.addEventListener("pageshow", () => {
+  protegerPagina();
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    protegerPagina();
+  }
+});

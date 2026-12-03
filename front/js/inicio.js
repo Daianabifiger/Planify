@@ -1,10 +1,10 @@
 // ================= VARIABLES =================
 const PAGINA_TABLERO = "tablero.html";
+const COLOR_DEFECTO_TABLERO = "#4f46e5";
 const IMAGENES_PREDETERMINADAS = {
-  casamiento: "img/casamiento.svg",
-  cumpleanos: "img/cumpleanos.svg",
-  egreso: "img/egreso.svg",
-  otro: "img/otro.svg",
+  casamiento: "img/casamiento.jpg",
+  cumpleanos: "img/cumpleanos.jpg",
+  egreso: "img/egreso.jpg",
 };
 let tableros = [];
 let tableroSeleccionado = null;
@@ -29,6 +29,8 @@ const errorCrear = document.querySelector("#errorCrear");
 const elementoModalRenombrar = document.querySelector("#modalRenombrar");
 const formRenombrar = document.querySelector("#formRenombrar");
 const nombreEditado = document.querySelector("#nombreEditado");
+const radiosTipoEditar = document.querySelectorAll('input[name="tipoEventoEditar"]');
+const imagenPreviaEditar = document.querySelector("#imagenPreviaEditar");
 const botonGuardarNombre = document.querySelector("#botonGuardarNombre");
 const errorRenombrar = document.querySelector("#errorRenombrar");
 
@@ -43,10 +45,30 @@ const modalEliminar = new bootstrap.Modal(elementoModalEliminar);
 
 // ================= FUNCIONES =================
 // ---- Utilidades ----
-// En la base, el campo "color" guarda el nombre de la imagen (ej: "casamiento.jpg")
+// En la base, el campo "color" guarda el tipo/nombre de imagen (ej: "casamiento.jpg") o el color por defecto
 function obtenerImagen(color) {
+  if (!color || typeof color !== "string") return null;
   const nombreBase = normalizarTexto(color).replace(/\.[^.]+$/, "");
-  return IMAGENES_PREDETERMINADAS[nombreBase] || IMAGENES_PREDETERMINADAS.otro;
+  if (!nombreBase || nombreBase === "sin_imagen" || nombreBase === "ninguna") {
+    return null;
+  }
+  return IMAGENES_PREDETERMINADAS[nombreBase] || null;
+}
+
+function obtenerTipoDesdeColor(color) {
+  if (!color || typeof color !== "string") return "sin_imagen";
+  const nombreBase = normalizarTexto(color).replace(/\.[^.]+$/, "");
+  if (IMAGENES_PREDETERMINADAS[nombreBase]) {
+    return nombreBase;
+  }
+  return "sin_imagen";
+}
+
+function obtenerColorTablero(tablero) {
+  if (typeof tablero?.color === "string" && tablero.color.trim().startsWith("#")) {
+    return tablero.color.trim();
+  }
+  return COLOR_DEFECTO_TABLERO;
 }
 
 function textoTareas(cantidad) {
@@ -68,6 +90,23 @@ function mostrarError(elemento, mensaje) {
 
 function ocultarError(elemento) {
   elemento.classList.add("d-none");
+}
+
+function actualizarVistaPrevia(elementoImagen, valorTipo) {
+  if (!elementoImagen) return;
+  const rutaImagen = obtenerImagen(valorTipo);
+
+  if (rutaImagen) {
+    elementoImagen.src = rutaImagen;
+    elementoImagen.classList.remove("d-none");
+  } else {
+    elementoImagen.removeAttribute("src");
+    elementoImagen.classList.add("d-none");
+  }
+
+  if (elementoImagen.parentElement) {
+    elementoImagen.parentElement.style.backgroundColor = COLOR_DEFECTO_TABLERO;
+  }
 }
 
 // ---- Datos (pedidos a la API) ----
@@ -129,7 +168,7 @@ function crearMenuTarjeta(tablero) {
 
   const opciones = crearElemento("ul", "dropdown-menu dropdown-menu-end border-0 shadow rounded-4");
   opciones.append(
-    crearOpcionMenu("Renombrar", "renombrar", tablero._id, ""),
+    crearOpcionMenu("Editar", "editar", tablero._id, ""),
     crearOpcionMenu(textoDestacado, "destacar", tablero._id, ""),
     crearSeparadorMenu(),
     crearOpcionMenu("Eliminar", "eliminar", tablero._id, "text-danger")
@@ -140,20 +179,26 @@ function crearMenuTarjeta(tablero) {
 }
 
 function crearInsignia() {
-  const insignia = crearElemento("span", "badge rounded-pill text-bg-light");
-  insignia.append(crearElemento("i", "bi bi-star-fill text-warning"), " Destacado");
+  const insignia = crearElemento("span", "badge rounded-pill badge-planify px-2 py-1");
+  insignia.append(crearElemento("i", "bi bi-star-fill text-warning me-1"), "Destacado");
   return insignia;
 }
 
 function crearTarjeta(tablero, mostrarInsignia) {
+  const colorTablero = obtenerColorTablero(tablero);
   const columna = crearElemento("div", "col-12 col-md-6 col-lg-4");
-  const tarjeta = crearElemento("div", "card h-100 border-0 rounded-4 shadow-sm");
+  const tarjeta = crearElemento("div", "card h-100 border-0 rounded-4 shadow-sm overflow-hidden");
 
   const contenedorImagen = crearElemento("div", "ratio ratio-21x9 rounded-top-4 overflow-hidden");
-  const imagen = crearElemento("img", "object-fit-cover");
-  imagen.src = obtenerImagen(tablero.color);
-  imagen.alt = "";
-  contenedorImagen.append(imagen);
+  contenedorImagen.style.backgroundColor = colorTablero;
+
+  const rutaImagen = obtenerImagen(tablero.color);
+  if (rutaImagen) {
+    const imagen = crearElemento("img", "object-fit-cover");
+    imagen.src = rutaImagen;
+    imagen.alt = "";
+    contenedorImagen.append(imagen);
+  }
 
   const cuerpo = crearElemento("div", "card-body");
   const titulo = crearElemento("h3", "h5 card-title mb-1");
@@ -172,7 +217,7 @@ function mostrarTableros() {
   const destacados = tableros.filter((tablero) => tablero.destacado);
 
   listaTableros.replaceChildren(...tableros.map((tablero) => crearTarjeta(tablero, true)));
-  listaDestacados.replaceChildren(...destacados.map((tablero) => crearTarjeta(tablero, false)));
+  listaDestacados.replaceChildren(...destacados.map((tablero) => crearTarjeta(tablero, true)));
 
   mensajeVacio.classList.toggle("d-none", tableros.length > 0);
   seccionDestacados.classList.toggle("d-none", destacados.length === 0);
@@ -181,7 +226,7 @@ function mostrarTableros() {
 // ---- Crear tablero ----
 function actualizarImagenPrevia() {
   const tipoElegido = document.querySelector('input[name="tipoEvento"]:checked');
-  imagenPrevia.src = obtenerImagen(tipoElegido.value);
+  actualizarVistaPrevia(imagenPrevia, tipoElegido ? tipoElegido.value : "");
 }
 
 function limpiarFormCrear() {
@@ -201,9 +246,12 @@ async function enviarFormCrear(evento) {
   botonCrear.disabled = true;
   try {
     const tipoElegido = document.querySelector('input[name="tipoEvento"]:checked');
+    const valorTipo = tipoElegido ? tipoElegido.value : "";
+    const sinImagen = !obtenerImagen(valorTipo);
+
     await crearTablero({
       nombre: tituloNuevo.value,
-      color: tipoElegido.value,
+      color: sinImagen ? COLOR_DEFECTO_TABLERO : valorTipo,
       destacado: checkDestacado.checked,
     });
     mostrarTableros();
@@ -215,15 +263,27 @@ async function enviarFormCrear(evento) {
   }
 }
 
-// ---- Renombrar tablero ----
-function abrirRenombrar(tablero) {
+// ---- Editar tablero (nombre y tipo de evento) ----
+function actualizarImagenPreviaEditar() {
+  const tipoElegido = document.querySelector('input[name="tipoEventoEditar"]:checked');
+  actualizarVistaPrevia(imagenPreviaEditar, tipoElegido ? tipoElegido.value : "");
+}
+
+function abrirEditar(tablero) {
   nombreEditado.value = tablero.nombre;
   formRenombrar.classList.remove("was-validated");
   ocultarError(errorRenombrar);
+
+  const tipoActual = obtenerTipoDesdeColor(tablero.color);
+  radiosTipoEditar.forEach((radio) => {
+    radio.checked = radio.value === tipoActual;
+  });
+  actualizarImagenPreviaEditar();
+
   modalRenombrar.show();
 }
 
-async function enviarFormRenombrar(evento) {
+async function enviarFormEditar(evento) {
   evento.preventDefault();
   nombreEditado.value = nombreEditado.value.trim();
   formRenombrar.classList.add("was-validated");
@@ -232,7 +292,14 @@ async function enviarFormRenombrar(evento) {
   ocultarError(errorRenombrar);
   botonGuardarNombre.disabled = true;
   try {
-    await actualizarTablero(tableroSeleccionado._id, { nombre: nombreEditado.value });
+    const tipoElegido = document.querySelector('input[name="tipoEventoEditar"]:checked');
+    const valorTipo = tipoElegido ? tipoElegido.value : "";
+    const sinImagen = !obtenerImagen(valorTipo);
+
+    await actualizarTablero(tableroSeleccionado._id, {
+      nombre: nombreEditado.value,
+      color: sinImagen ? COLOR_DEFECTO_TABLERO : valorTipo,
+    });
     mostrarTableros();
     modalRenombrar.hide();
   } catch (error) {
@@ -281,7 +348,7 @@ function manejarAccionTarjeta(evento) {
   tableroSeleccionado = buscarTablero(boton.dataset.id);
   if (!tableroSeleccionado) return;
 
-  if (boton.dataset.accion === "renombrar") abrirRenombrar(tableroSeleccionado);
+  if (boton.dataset.accion === "editar") abrirEditar(tableroSeleccionado);
   if (boton.dataset.accion === "destacar") alternarDestacado(tableroSeleccionado);
   if (boton.dataset.accion === "eliminar") abrirEliminar(tableroSeleccionado);
 }
@@ -295,7 +362,8 @@ formCrear.addEventListener("submit", enviarFormCrear);
 elementoModalCrear.addEventListener("shown.bs.modal", () => tituloNuevo.focus());
 elementoModalCrear.addEventListener("hidden.bs.modal", limpiarFormCrear);
 
-formRenombrar.addEventListener("submit", enviarFormRenombrar);
+radiosTipoEditar.forEach((radio) => radio.addEventListener("change", actualizarImagenPreviaEditar));
+formRenombrar.addEventListener("submit", enviarFormEditar);
 elementoModalRenombrar.addEventListener("shown.bs.modal", () => nombreEditado.focus());
 
 botonConfirmarEliminar.addEventListener("click", confirmarEliminar);

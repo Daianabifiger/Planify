@@ -1,7 +1,33 @@
 // ================= VARIABLES =================
 const PAGINA_RESULTADOS = "resultados.html";
+const HTML_NAVBAR = `
+  <nav class="navbar navbar-expand-md bg-white shadow-sm fixed-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-primary" href="index.html">Planify</a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="menuPrincipal">
+        <form id="formBuscador" class="d-flex flex-grow-1 my-3 my-lg-0 mx-lg-4" role="search">
+          <input id="inputBuscador" class="form-control rounded-pill px-3" type="search" required placeholder="Buscar en tableros, columnas y tareas" aria-label="Buscar">
+        </form>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-light rounded-pill" data-theme-toggle aria-pressed="false">Modo noche</button>
+          <button id="botonCerrarSesion" type="button" class="btn btn-light rounded-pill">Cerrar sesión</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+`;
 
 // ================= SELECTORES =================
+const contenedorNavbar = document.querySelector("#navbar-container");
+if (contenedorNavbar && !contenedorNavbar.querySelector("nav")) {
+  contenedorNavbar.innerHTML = HTML_NAVBAR;
+  if (typeof sincronizarTema === "function") sincronizarTema();
+}
+
 const formBuscador = document.querySelector("#formBuscador");
 const inputBuscador = document.querySelector("#inputBuscador");
 const botonCerrarSesion = document.querySelector("#botonCerrarSesion");
@@ -36,6 +62,6 @@ function mostrarTextoBuscado() {
 }
 
 // ================= EVENTOS =================
-formBuscador.addEventListener("submit", buscar);
-botonCerrarSesion.addEventListener("click", cerrarSesion);
-mostrarTextoBuscado();
+if (formBuscador) formBuscador.addEventListener("submit", buscar);
+if (botonCerrarSesion) botonCerrarSesion.addEventListener("click", cerrarSesion);
+if (inputBuscador) mostrarTextoBuscado();
